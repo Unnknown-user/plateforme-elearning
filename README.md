@@ -125,3 +125,7 @@ Entre deux démos (tentatives de quiz limitées, couleurs modifiées), dans le S
 3. Redémarre l'application, connecte-toi en administrateur, menu **Utilisateurs** : saisis la personne, copie le lien et envoie-le-lui. Elle choisit son mot de passe.
 
 « Nouveau lien » sert à une personne qui a perdu son lien ou oublié son mot de passe.
+
+## Contenus de démonstration réalistes
+
+Après les scripts de départ, exécute `supabase/seed_demo_content.sql` puis de nouveau `supabase/seed_tracking.sql` : les 6 parcours « lorem ipsum » deviennent des formations réalistes (à relire et adapter), avec leur activité fictive. ⚠️ Ce script remplace les modules, contenus et quiz de ces 6 parcours.
