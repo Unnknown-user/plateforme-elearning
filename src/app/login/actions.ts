@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { loginErrorMessage } from "@/lib/login-error";
 import { createClient } from "@/lib/supabase/server";
 
 export type LoginState = { error: string | null; email?: string };
@@ -12,8 +13,7 @@ export async function signIn(_prev: LoginState, formData: FormData): Promise<Log
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  // Message volontairement vague : on ne révèle pas si l'e-mail existe.
-  if (error) return { error: "E-mail ou mot de passe incorrect.", email };
+  if (error) return { error: loginErrorMessage(error), email };
 
   redirect("/dashboard");
 }
