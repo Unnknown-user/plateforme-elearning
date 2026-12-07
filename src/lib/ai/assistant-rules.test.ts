@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { courseToText, createRateLimiter, trimHistory } from "./assistant-rules";
+import { createRateLimiter, groupBySource, trimHistory } from "./assistant-rules";
 
 describe("assistant interne", () => {
   it("ne garde que les derniers échanges valides, en commençant par une question", () => {
@@ -14,8 +14,8 @@ describe("assistant interne", () => {
     expect([allow("a", 0), allow("a", 10), allow("a", 20), allow("b", 20), allow("a", 1005)]).toEqual([true, true, false, true, true]);
   });
 
-  it("résume une formation avec ses textes uniquement", () => {
-    const text = courseToText({ title: "T", modules: [{ title: "M", contents: [{ title: "A", body: "alpha" }, { title: "PDF", body: null }] }] });
-    expect(text).toBe("M – A\nalpha");
+  it("regroupe les passages d'un même document", () => {
+    const grouped = groupBySource([{ source: "A", content: "1" }, { source: "B", content: "2" }, { source: "A", content: "3" }]);
+    expect(grouped).toEqual([{ title: "A", text: "1\n\n[…]\n\n3" }, { title: "B", text: "2" }]);
   });
 });

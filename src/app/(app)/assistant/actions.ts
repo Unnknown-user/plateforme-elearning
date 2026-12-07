@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { answerQuestion, type Answer, type KnowledgeSource } from "@/lib/ai/answer-question";
+import { answerQuestion, searchTerms, type Answer } from "@/lib/ai/answer-question";
 import {
-  courseToText, createRateLimiter, MAX_DOCUMENTS, MAX_PDF_BYTES, MAX_PDF_DOCUMENTS, MAX_TEXT_CHARS, QUESTION_MAX, QUESTIONS_PER_HOUR, trimHistory,
+  createRateLimiter, groupBySource, MAX_DOCUMENTS, PASSAGES_PER_QUESTION, QUESTION_MAX, QUESTIONS_PER_HOUR, trimHistory,
 } from "@/lib/ai/assistant-rules";
+import { extractPdfPages } from "@/lib/ai/extract-pdf";
+import { MAX_PASSAGES_PER_DOCUMENT, toPassages, type Passage } from "@/lib/ai/passages";
 import { getApiKey } from "@/lib/ai/key-store";
 import { assertChanged } from "@/lib/action-error";
 import { validatePdf, validateTitle } from "@/lib/content";
@@ -13,6 +15,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "../courses/actions";
 
 const allow = createRateLimiter(QUESTIONS_PER_HOUR, 3_600_000);
+const NOT_FOUND = "Je n'ai rien trouvé à ce sujet dans les documents de l'entreprise. Contactez le service RH ou votre responsable.";
 
 /** Rien n'est enregistré : ni la question, ni la réponse. */
 export async function askAssistant(history: unknown, rawQuestion: string): Promise<Answer> {
@@ -24,48 +27,22 @@ export async function askAssistant(history: unknown, rawQuestion: string): Promi
   if (!apiKey) return { ok: false, error: "L'assistant n'est pas encore activé pour votre organisation." };
   if (!allow(user.id, Date.now())) return { ok: false, error: "Vous avez atteint la limite de questions pour cette heure." };
 
-  const sources = await loadSources();
-  if (sources.length === 0) return { ok: false, error: "Aucun document n'est encore disponible pour répondre." };
-  return answerQuestion(apiKey, user.organization.name, sources, trimHistory(history), question);
-}
-
-/** Les lectures se font avec les droits de la personne : un apprenant n'a que ses formations. */
-async function loadSources(): Promise<KnowledgeSource[]> {
-  const supabase = await createClient();
-  const [documents, courses] = await Promise.all([
-    supabase
-      .from("knowledge_documents")
-      .select("title, body, file_path")
-      .order("created_at")
-      .returns<{ title: string; body: string | null; file_path: string | null }[]>(),
-    supabase
-      .from("courses")
-      .select("title, modules(title, contents(title, body))")
-      .eq("status", "published")
-      .order("title")
-      .returns<{ title: string; modules: { title: string; contents: { title: string; body: string | null }[] }[] }[]>(),
-  ]);
-
-  const sources: KnowledgeSource[] = [];
-  let pdfCount = 0;
-  let textChars = 0;
-  const addText = (title: string, text: string) => {
-    if (!text || textChars + text.length > MAX_TEXT_CHARS) return;
-    textChars += text.length;
-    sources.push({ kind: "text", title, text });
-  };
-
-  for (const doc of documents.data ?? []) {
-    if (doc.body) addText(doc.title, doc.body);
-    else if (doc.file_path && pdfCount < MAX_PDF_DOCUMENTS) {
-      const { data } = await supabase.storage.from("knowledge").download(doc.file_path);
-      if (!data) continue;
-      pdfCount += 1;
-      sources.push({ kind: "pdf", title: doc.title, base64: Buffer.from(await data.arrayBuffer()).toString("base64") });
-    }
+  const turns = trimHistory(history);
+  let terms: string;
+  try {
+    terms = await searchTerms(apiKey, turns, question);
+  } catch {
+    return { ok: false, error: "La clé API est refusée par Anthropic. Prévenez votre administrateur." };
   }
-  for (const course of courses.data ?? []) addText(`Formation : ${course.title}`, courseToText(course));
-  return sources.slice(0, MAX_DOCUMENTS);
+
+  // Recherche avec les droits de la personne : un apprenant ne retrouve que ses formations.
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("search_knowledge", { p_query: terms, p_limit: PASSAGES_PER_QUESTION });
+  if (error) return { ok: false, error: "La recherche dans les documents a échoué." };
+  const passages = (data ?? []) as { source: string; content: string }[];
+  if (passages.length === 0) return { ok: true, text: NOT_FOUND, sources: [] };
+
+  return answerQuestion(apiKey, user.organization.name, groupBySource(passages), turns, question);
 }
 
 export async function addDocument(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -73,32 +50,45 @@ export async function addDocument(_prev: FormState, formData: FormData): Promise
   const title = validateTitle(String(formData.get("title") ?? ""), "Le titre du document");
   if (!title.ok) return { error: title.error };
 
-  const supabase = await createClient();
   const file = formData.get("file");
   const body = String(formData.get("body") ?? "").trim();
-  let row: { body: string } | { file_path: string };
+  let passages: Passage[];
 
   if (file instanceof File && file.size > 0) {
     const problem = validatePdf(file);
     if (problem) return { error: problem };
-    if (file.size > MAX_PDF_BYTES) return { error: "Pour l'assistant, chaque PDF est limité à 4 Mo. Déposez les chapitres utiles." };
-    const { count } = await supabase.from("knowledge_documents").select("id", { count: "exact", head: true }).not("file_path", "is", null);
-    if ((count ?? 0) >= MAX_PDF_DOCUMENTS) return { error: `Maximum ${MAX_PDF_DOCUMENTS} PDF. Retirez-en un, ou collez le texte utile.` };
-    const path = `${user.organization.id}/${crypto.randomUUID()}.pdf`;
-    const upload = await supabase.storage.from("knowledge").upload(path, file, { contentType: "application/pdf" });
-    if (upload.error) return { error: "Le PDF n'a pas pu être envoyé." };
-    row = { file_path: path };
+    const pages = await extractPdfPages(new Uint8Array(await file.arrayBuffer()));
+    if (!pages) return { error: "Ce PDF n'a pas pu être lu." };
+    passages = toPassages(pages, true);
+    if (passages.reduce((total, p) => total + p.content.length, 0) < 100) {
+      return { error: "Ce PDF ne contient pas de texte (document scanné). Déposez une version avec du texte sélectionnable." };
+    }
   } else if (body) {
-    if (body.length > 50000) return { error: "Le texte est trop long." };
-    row = { body };
+    passages = toPassages([body], false);
   } else {
     return { error: "Ajoutez un PDF ou un texte." };
   }
+  if (passages.length > MAX_PASSAGES_PER_DOCUMENT) return { error: "Ce document est trop volumineux. Découpez-le." };
 
-  const { error } = await supabase.from("knowledge_documents").insert({ organization_id: user.organization.id, title: title.value, ...row });
-  if (error) {
-    if ("file_path" in row) await supabase.storage.from("knowledge").remove([row.file_path]);
-    return { error: "Le document n'a pas pu être ajouté." };
+  const supabase = await createClient();
+  const { count } = await supabase.from("knowledge_documents").select("id", { count: "exact", head: true });
+  if ((count ?? 0) >= MAX_DOCUMENTS) return { error: `Maximum ${MAX_DOCUMENTS} documents.` };
+
+  const org = { organization_id: user.organization.id };
+  const { data: document, error } = await supabase
+    .from("knowledge_documents")
+    .insert({ ...org, title: title.value })
+    .select("id")
+    .single<{ id: string }>();
+  if (error || !document) return { error: "Le document n'a pas pu être ajouté." };
+
+  const rows = passages.map((p, i) => ({ ...org, document_id: document.id, position: i + 1, page: p.page, content: p.content }));
+  for (let i = 0; i < rows.length; i += 200) {
+    const { error: insertError } = await supabase.from("knowledge_passages").insert(rows.slice(i, i + 200));
+    if (insertError) {
+      await supabase.from("knowledge_documents").delete().eq("id", document.id); // pas de document à moitié enregistré
+      return { error: "Le document n'a pas pu être ajouté." };
+    }
   }
   revalidatePath("/assistant");
   return { error: null, saved: true };
@@ -111,10 +101,7 @@ export async function deleteDocument(formData: FormData): Promise<void> {
     .from("knowledge_documents")
     .delete()
     .eq("id", String(formData.get("documentId") ?? ""))
-    .select("file_path")
-    .returns<{ file_path: string | null }[]>();
+    .select("id");
   assertChanged(error, data, "Le document n'a pas pu être supprimé.");
-  const path = data?.[0]?.file_path;
-  if (path) await supabase.storage.from("knowledge").remove([path]);
   revalidatePath("/assistant");
 }

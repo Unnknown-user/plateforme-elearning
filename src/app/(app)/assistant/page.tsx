@@ -46,8 +46,7 @@ export default async function AssistantPage() {
           <h2 className="text-lg font-semibold text-zinc-900">Documents de référence</h2>
           <p className="mt-1 mb-4 text-sm text-zinc-600">
             Règlement intérieur, extraits de la convention collective, accords, procédures : visibles par tous les salariés. Aucun dossier individuel ni donnée personnelle. Les
-            formations publiées sont consultées automatiquement. Pour un long document, préférez les chapitres utiles : les réponses sont
-            meilleures et coûtent moins cher.
+            formations publiées sont consultées automatiquement. Seuls les passages utiles à chaque question sont envoyés à l&apos;IA.
           </p>
           <ul className="mb-6 divide-y divide-zinc-100">
             {(documents ?? []).map((doc) => (

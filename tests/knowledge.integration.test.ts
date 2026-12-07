@@ -13,7 +13,7 @@ const add = async (email: string, organization = ORG) =>
   fetch(`${url}/rest/v1/knowledge_documents`, {
     method: "POST",
     headers: headers(await signIn(email)),
-    body: JSON.stringify({ organization_id: organization, title: TITLE, body: "contenu" }),
+    body: JSON.stringify({ organization_id: organization, title: TITLE }),
   });
 const read = async (email: string) =>
   (await (await fetch(`${url}/rest/v1/knowledge_documents?title=eq.${encodeURIComponent(TITLE)}&select=id`, { headers: headers(await signIn(email)) })).json()) as unknown[];
@@ -33,5 +33,26 @@ describe.skipIf(!url || !anonKey)("documents de l'assistant (base réelle)", () 
   it("lisible par les membres de l'organisme, invisible pour un autre", async () => {
     expect(await read("apprenant@horizon.test")).toHaveLength(1);
     expect(await read("apprenant@lumiere.test")).toEqual([]);
+  });
+
+  it("la recherche retrouve un passage, dans le seul organisme de la personne", async () => {
+    const admin = await signIn("admin@horizon.test");
+    const [doc] = (await (await fetch(`${url}/rest/v1/knowledge_documents?title=eq.${encodeURIComponent(TITLE)}&select=id`, { headers: headers(admin) })).json()) as { id: string }[];
+    const insert = await fetch(`${url}/rest/v1/knowledge_passages`, {
+      method: "POST",
+      headers: headers(admin),
+      body: JSON.stringify({ organization_id: ORG, document_id: doc!.id, position: 1, content: "Quatre jours pour un mariage : zorglubien." }),
+    });
+    expect(insert.ok).toBe(true);
+
+    const search = async (email: string) =>
+      (await (await fetch(`${url}/rest/v1/rpc/search_knowledge`, {
+        method: "POST",
+        headers: headers(await signIn(email)),
+        body: JSON.stringify({ p_query: "zorglubien absent-ailleurs", p_limit: 5 }),
+      })).json()) as { source: string }[];
+
+    expect((await search("apprenant@horizon.test")).map((r) => r.source)).toEqual([TITLE]);
+    expect(await search("apprenant@lumiere.test")).toEqual([]);
   });
 });

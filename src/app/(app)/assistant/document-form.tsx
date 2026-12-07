@@ -21,7 +21,7 @@ export function DocumentForm() {
         <input name="title" required maxLength={120} placeholder="Ex. : Règlement intérieur, extrait de la convention collective" className={field} />
       </label>
       <label className="block text-sm font-medium text-zinc-900">
-        PDF <span className="font-normal text-zinc-600">(4 Mo maximum, 5 PDF au total)</span>
+        PDF <span className="font-normal text-zinc-600">(10 Mo maximum, avec du texte sélectionnable : les scans ne sont pas lus)</span>
         <input name="file" type="file" accept="application/pdf" className={field} />
       </label>
       <label className="block text-sm font-medium text-zinc-900">
