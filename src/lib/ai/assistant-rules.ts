@@ -4,6 +4,8 @@ export const QUESTION_MAX = 1000;
 export const HISTORY_TURNS = 6;
 export const MAX_DOCUMENTS = 20;
 export const MAX_PDF_DOCUMENTS = 5;
+// 5 PDF de 4 Mo restent sous la taille maximale d'une demande à l'API (32 Mo, encodage compris).
+export const MAX_PDF_BYTES = 4 * 1024 * 1024;
 export const MAX_TEXT_CHARS = 300_000;
 export const QUESTIONS_PER_HOUR = 20;
 

@@ -18,10 +18,10 @@ export function DocumentForm() {
     <form ref={ref} action={action} className="space-y-3">
       <label className="block text-sm font-medium text-zinc-900">
         Titre
-        <input name="title" required maxLength={120} placeholder="Ex. : Règles de pose des congés" className={field} />
+        <input name="title" required maxLength={120} placeholder="Ex. : Règlement intérieur, extrait de la convention collective" className={field} />
       </label>
       <label className="block text-sm font-medium text-zinc-900">
-        PDF <span className="font-normal text-zinc-600">(5 Mo maximum)</span>
+        PDF <span className="font-normal text-zinc-600">(4 Mo maximum, 5 PDF au total)</span>
         <input name="file" type="file" accept="application/pdf" className={field} />
       </label>
       <label className="block text-sm font-medium text-zinc-900">

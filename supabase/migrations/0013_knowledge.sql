@@ -24,7 +24,7 @@ create policy "knowledge_delete_admin" on public.knowledge_documents for delete 
   using (organization_id = public.current_org_id() and public.current_user_role() = 'admin');
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('knowledge', 'knowledge', false, 5242880, array['application/pdf'])
+values ('knowledge', 'knowledge', false, 4194304, array['application/pdf'])
 on conflict (id) do nothing;
 
 create policy "knowledge_files_select_member" on storage.objects for select to authenticated

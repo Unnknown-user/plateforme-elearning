@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { answerQuestion, type Answer, type KnowledgeSource } from "@/lib/ai/answer-question";
 import {
-  courseToText, createRateLimiter, MAX_DOCUMENTS, MAX_PDF_DOCUMENTS, MAX_TEXT_CHARS, QUESTION_MAX, QUESTIONS_PER_HOUR, trimHistory,
+  courseToText, createRateLimiter, MAX_DOCUMENTS, MAX_PDF_BYTES, MAX_PDF_DOCUMENTS, MAX_TEXT_CHARS, QUESTION_MAX, QUESTIONS_PER_HOUR, trimHistory,
 } from "@/lib/ai/assistant-rules";
 import { getApiKey } from "@/lib/ai/key-store";
 import { assertChanged } from "@/lib/action-error";
@@ -81,7 +81,9 @@ export async function addDocument(_prev: FormState, formData: FormData): Promise
   if (file instanceof File && file.size > 0) {
     const problem = validatePdf(file);
     if (problem) return { error: problem };
-    if (file.size > 5 * 1024 * 1024) return { error: "Pour l'assistant, le PDF est limité à 5 Mo." };
+    if (file.size > MAX_PDF_BYTES) return { error: "Pour l'assistant, chaque PDF est limité à 4 Mo. Déposez les chapitres utiles." };
+    const { count } = await supabase.from("knowledge_documents").select("id", { count: "exact", head: true }).not("file_path", "is", null);
+    if ((count ?? 0) >= MAX_PDF_DOCUMENTS) return { error: `Maximum ${MAX_PDF_DOCUMENTS} PDF. Retirez-en un, ou collez le texte utile.` };
     const path = `${user.organization.id}/${crypto.randomUUID()}.pdf`;
     const upload = await supabase.storage.from("knowledge").upload(path, file, { contentType: "application/pdf" });
     if (upload.error) return { error: "Le PDF n'a pas pu être envoyé." };
