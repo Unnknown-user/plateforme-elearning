@@ -54,7 +54,8 @@ Ajout validé : une **page d'accueil publique légère** (option A, dernière é
 - [x] **Étape 9** — Dupliquer un parcours (modules, contenus, quiz, PDF ; copie en brouillon ; fonction SQL `duplicate_course`, migration 0007, tests sur base réelle) — 2026-10-20
 - [x] **Étape 10** — Inscription des apprenants aux parcours, individuelle (10a : table `enrollments`, règle d'accès unique `can_access_course`, migrations 0008 + correctif 0009) et par groupe (10b : groupes d'apprenants, page « Groupes », migration 0010) ; l'apprenant ne voit que les parcours publiés auxquels il est inscrit. Recherche par nom et cases à cocher pour inscrire. Tests sur base réelle 60/60 — 2026-10-20
 - [x] **Étape 11** — Invitation des utilisateurs par lien (page « Utilisateurs », page `/invitation`, prénom et nom séparés, migration 0011). Parcours d'invitation vérifié de bout en bout, tests sur base réelle 62/62 — 2026-12-07
-- [ ] **Étape 12** — Tableau de bord administrateur : taux de complétion, apprenants en retard, parcours les plus suivis
+- [x] **Étape 12 / lot 1** — Accueil par rôle : tableau de bord (complétion, « à relancer » = non commencé ou inactif depuis 14 jours, parcours les plus suivis, guide de démarrage), « Reprendre ma formation » pour l'apprenant, menu mobile, style modernisé — 2026-12-07
+- [x] **Lot 2** — Site vitrine refait : animations, cas d'usage par onglets, essai interactif de la marque blanche, questions fréquentes (cible PME / ETI) — 2026-12-07
 - [ ] **Étape 13** — Marque blanche poussée : texte d'accueil et bandeau de connexion par organisme, attestation aux couleurs de l'organisme
 - [ ] **Étape 14** — Qualiopi : évaluation à chaud en fin de parcours, registre numéroté des attestations, modèle d'attestation personnalisable (contenu à fournir par Mélissa)
 - [ ] **Étape 15** — Site public : section « Qualiopi » (textes de Mélissa), capture / courte vidéo de démo, référencement de base
@@ -104,6 +105,8 @@ Ajout validé : une **page d'accueil publique légère** (option A, dernière é
 | 2026-12-07 | Clé « secret » Supabase utilisée uniquement côté serveur (`src/lib/supabase/admin.ts`), après contrôle du rôle ; organisme toujours pris dans la session | Seul moyen de créer des comptes ; elle ignore les règles d'isolation |
 | 2026-12-07 | Next.js 16.4.0 → 16.4.6 | La version précédente a une faille publiée et bloquait la compilation |
 | 2026-12-07 | Cible confirmée : PME / ETI ; ergonomie à faire évoluer en s'inspirant de 360Learning (principes, sans copier la marque) | Demande de Mélissa |
+| 2026-12-07 | Site vitrine animé (CSS et petits composants, aucune bibliothèque ajoutée), animations désactivées si le visiteur le demande ; aucun logo client, témoignage ni chiffre inventé | Demande d'un site dynamique et design, sans allégation fausse |
+| 2026-12-07 | « En retard » remplacé par « à relancer » : il n'existe pas encore de dates limites | Ne pas annoncer une information que la plateforme n'a pas |
 | 2026-10-09 | `@types/node` en v24 | Aligné sur Node 24 ; évite un conflit de dépendances avec Vitest |
 
 ## Plus tard (hors périmètre)
