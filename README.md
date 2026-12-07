@@ -129,3 +129,11 @@ Entre deux démos (tentatives de quiz limitées, couleurs modifiées), dans le S
 ## Contenus de démonstration réalistes
 
 Après les scripts de départ, exécute `supabase/seed_demo_content.sql` puis de nouveau `supabase/seed_tracking.sql` : les 6 parcours « lorem ipsum » deviennent des formations réalistes (à relire et adapter), avec leur activité fictive. ⚠️ Ce script remplace les modules, contenus et quiz de ces 6 parcours.
+
+## IA : créer un parcours à partir d'un document
+
+1. Applique `supabase/migrations/0012_ai.sql` dans le SQL Editor.
+2. `.env.local` doit contenir `SUPABASE_SECRET_KEY` et `AI_KEY_ENCRYPTION_SECRET` (voir `.env.example`).
+3. Crée une clé API sur https://platform.claude.com (compte API avec crédit ; un abonnement Claude.ai ne suffit pas).
+4. En administrateur : **Paramètres de l'organisme → Intelligence artificielle**, colle la clé.
+5. **Mes parcours → Nouveau parcours → Créer avec l'IA** : dépose un document sans données personnelles.

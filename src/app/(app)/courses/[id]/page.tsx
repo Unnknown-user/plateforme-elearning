@@ -15,9 +15,16 @@ import { getEnrollmentPanel } from "@/lib/enrollments";
 import { deleteContent, deleteCourse, deleteModule, duplicateCourse, moveContent, moveModule, setCourseStatus } from "../actions";
 import { AddContentForm, AddModuleForm, EditContentForm, EditCourseForm, RenameModuleForm } from "./course-forms";
 
-export default async function CourseManagePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function CourseManagePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ cout?: string }>;
+}) {
   await requireUser("course:manage");
   const { id } = await params;
+  const { cout } = await searchParams;
   const course = await getCourse(id);
   if (!course) notFound();
 
@@ -78,6 +85,13 @@ export default async function CourseManagePage({ params }: { params: Promise<{ i
           </form>
         </div>
       </div>
+
+      {course.ai_generated && course.status === "draft" && (
+        <p role="status" className="mb-6 rounded-xl border border-violet-200 bg-violet-50 p-4 text-sm text-violet-900">
+          Brouillon préparé par l&apos;IA : relisez les contenus et les bonnes réponses du quiz avant de publier.
+          {cout && /^\d+\.\d{2}$/.test(cout) ? ` Coût estimé de cette génération : ${cout.replace(".", ",")} $.` : ""}
+        </p>
+      )}
 
       <EditCourseForm course={course} />
 

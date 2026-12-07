@@ -24,7 +24,7 @@ export type CourseSummary = {
   created_at: string;
   modules: { id: string }[];
 };
-export type CourseDetail = Omit<CourseSummary, "modules"> & { objectives: string; modules: ModuleRow[] };
+export type CourseDetail = Omit<CourseSummary, "modules"> & { objectives: string; ai_generated: boolean; modules: ModuleRow[] };
 
 export async function listCourses(): Promise<CourseSummary[]> {
   const supabase = await createClient();
@@ -43,7 +43,7 @@ export async function getCourse(id: string): Promise<CourseDetail | null> {
   const { data } = await supabase
     .from("courses")
     .select(
-      "id, title, description, objectives, duration_minutes, status, created_at, modules(id, title, position, contents(id, type, title, body, url, file_path, position))",
+      "id, title, description, objectives, duration_minutes, status, created_at, ai_generated, modules(id, title, position, contents(id, type, title, body, url, file_path, position))",
     )
     .eq("id", id)
     .maybeSingle<CourseDetail>();
