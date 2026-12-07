@@ -3,8 +3,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 /**
- * Fait apparaître un bloc en douceur quand il arrive à l'écran.
- * Le contenu est visible par défaut (sans JavaScript, ou si l'utilisateur refuse les animations).
+ * Fait glisser un bloc en place quand il arrive à l'écran. Le contenu n'est JAMAIS masqué :
+ * si l'animation ne se déclenche pas, la page reste lisible.
  */
 export function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);

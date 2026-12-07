@@ -14,16 +14,16 @@ const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "contact@exemple.f
 const demoLink = `mailto:${contactEmail}?subject=${encodeURIComponent("Demande de démonstration")}`;
 
 const NAV = [
-  { href: "#comment", label: "Comment ça marche" },
   { href: "#assistant", label: "Assistant IA" },
+  { href: "#comment", label: "Comment ça marche" },
   { href: "#cas-usage", label: "Cas d'usage" },
   { href: "#questions", label: "Questions" },
 ];
 
-const PAINS: { pain: string; answer: string; icon: LucideIcon; tone: string }[] = [
-  { pain: "«\u00a0Je réexplique tout à chaque nouvel arrivant.\u00a0»", answer: "Vous l'expliquez une fois. La plateforme le transmet à tous les suivants.", icon: UserCheck, tone: "bg-sky-100 text-sky-700" },
-  { pain: "«\u00a0Quand il part, son savoir-faire part avec lui.\u00a0»", answer: "Ses méthodes deviennent des formations qui restent dans l'entreprise.", icon: Send, tone: "bg-amber-100 text-amber-700" },
-  { pain: "«\u00a0En cas de contrôle, je cherche les preuves partout.\u00a0»", answer: "Qui a suivi quoi, quand, avec quel résultat : tout est au même endroit.", icon: ShieldCheck, tone: "bg-emerald-100 text-emerald-700" },
+const PAINS: { pain: string; answer: string; icon: LucideIcon; card: string }[] = [
+  { pain: "«\u00a0Je réexplique tout à chaque nouvel arrivant.\u00a0»", answer: "Vous l'expliquez une fois. La plateforme le transmet à tous les suivants.", icon: UserCheck, card: "bg-gradient-to-br from-sky-600 to-blue-700 text-white" },
+  { pain: "«\u00a0Quand il part, son savoir-faire part avec lui.\u00a0»", answer: "Ses méthodes deviennent des formations qui restent dans l'entreprise.", icon: Send, card: "bg-gradient-to-br from-orange-600 to-rose-600 text-white" },
+  { pain: "«\u00a0En cas de contrôle, je cherche les preuves partout.\u00a0»", answer: "Qui a suivi quoi, quand, avec quel résultat : tout est au même endroit.", icon: ShieldCheck, card: "bg-gradient-to-br from-emerald-700 to-teal-700 text-white" },
 ];
 
 const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
@@ -100,26 +100,54 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-6 py-24">
+        <section id="assistant" className="scroll-mt-16 bg-gradient-to-br from-violet-700 via-indigo-700 to-blue-700 px-6 py-24 text-white">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
+          <Reveal>
+            <h2 className={h2}>La réponse est dans vos documents. Plus besoin de vous la demander.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-indigo-100">
+              Règlement intérieur, convention collective, procédures : l&apos;assistant de votre entreprise répond aux salariés et cite la
+              page. Quand il ne sait pas, il le dit.
+            </p>
+            <ul className="mt-6 space-y-3">
+              {["Vos documents, rien d'autre", "La source affichée sous chaque réponse", "Aucun accès aux dossiers personnels"].map((point) => (
+                <li key={point} className="flex items-center gap-3 font-medium">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-300 text-emerald-950">
+                    <Check className="h-4 w-4" aria-hidden />
+                  </span>
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+          <div>
+            <AssistantScene />
+            <p className="mt-3 text-center text-xs text-indigo-200">Exemple fictif.</p>
+          </div>
+          </div>
+        </section>
+
+        <section className="bg-amber-50 px-6 py-24">
+          <div className="mx-auto max-w-6xl">
           <Reveal>
             <h2 className={`${h2} max-w-3xl`}>Vous vous êtes déjà dit ça ?</h2>
           </Reveal>
           <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {PAINS.map(({ pain, answer, icon: Icon, tone }, i) => (
+            {PAINS.map(({ pain, answer, icon: Icon, card }, i) => (
               <Reveal key={pain} delay={i * 100} className="h-full">
-                <div className="h-full rounded-3xl border border-zinc-200 p-8 transition hover:-translate-y-1 hover:shadow-xl">
-                  <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${tone}`}>
+                <div className={`h-full rounded-3xl p-8 shadow-sm transition hover:-translate-y-1 hover:shadow-xl ${card}`}>
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20">
                     <Icon className="h-6 w-6" aria-hidden />
                   </span>
                   <p className="mt-6 text-xl font-semibold leading-snug">{pain}</p>
-                  <p className="mt-4 border-t border-zinc-100 pt-4 leading-relaxed text-zinc-600">{answer}</p>
+                  <p className="mt-4 border-t border-white/25 pt-4 leading-relaxed text-white/90">{answer}</p>
                 </div>
               </Reveal>
             ))}
           </div>
+          </div>
         </section>
 
-        <section id="comment" className="scroll-mt-20 bg-zinc-50 px-6 py-24">
+        <section id="comment" className="scroll-mt-20 bg-gradient-to-b from-sky-100 to-blue-100 px-6 py-24">
           <div className="mx-auto max-w-6xl">
             <Reveal>
               <h2 className={`${h2} text-center`}>Trois gestes. Pas une usine à gaz.</h2>
@@ -129,7 +157,7 @@ export default function Home() {
                 <li key={title}>
                   <Reveal delay={i * 120} className="h-full">
                     <div className="relative h-full overflow-hidden rounded-3xl bg-white p-8 ring-1 ring-zinc-200">
-                      <span aria-hidden className="absolute -right-3 -top-8 text-[9rem] font-semibold leading-none text-zinc-100">
+                      <span aria-hidden className="absolute -right-3 -top-8 text-[9rem] font-semibold leading-none text-blue-100">
                         {i + 1}
                       </span>
                       <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-violet-600 text-white">
@@ -145,31 +173,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="assistant" className="mx-auto grid max-w-6xl scroll-mt-24 items-center gap-12 px-6 py-24 lg:grid-cols-2">
-          <Reveal>
-            <h2 className={h2}>La réponse est dans vos documents. Plus besoin de vous la demander.</h2>
-            <p className="mt-5 text-lg leading-relaxed text-zinc-600">
-              Règlement intérieur, convention collective, procédures : l&apos;assistant de votre entreprise répond aux salariés et cite la
-              page. Quand il ne sait pas, il le dit.
-            </p>
-            <ul className="mt-6 space-y-3">
-              {["Vos documents, rien d'autre", "La source affichée sous chaque réponse", "Aucun accès aux dossiers personnels"].map((point) => (
-                <li key={point} className="flex items-center gap-3 font-medium">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                    <Check className="h-4 w-4" aria-hidden />
-                  </span>
-                  {point}
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-          <div>
-            <AssistantScene />
-            <p className="mt-3 text-center text-xs text-zinc-500">Exemple fictif.</p>
-          </div>
-        </section>
-
-        <section id="cas-usage" className="scroll-mt-20 bg-zinc-50 px-6 py-24">
+        <section id="cas-usage" className="scroll-mt-20 bg-gradient-to-b from-violet-100 to-fuchsia-50 px-6 py-24">
           <div className="mx-auto max-w-5xl">
             <Reveal>
               <h2 className={`${h2} text-center`}>Par où commencez-vous ?</h2>
@@ -200,7 +204,8 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="marque" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-24">
+        <section id="marque" className="scroll-mt-20 bg-gradient-to-br from-teal-100 via-emerald-50 to-sky-100 px-6 py-24">
+          <div className="mx-auto max-w-6xl">
           <Reveal>
             <h2 className={h2}>Ce n&apos;est pas notre plateforme. C&apos;est la vôtre.</h2>
             <p className="mt-4 mb-12 text-lg text-zinc-600">Tapez le nom de votre entreprise et choisissez votre couleur.</p>
@@ -209,13 +214,15 @@ export default function Home() {
           <p className="mt-12 text-center text-sm text-zinc-600">
             Conçue par une professionnelle de la formation : ingénierie pédagogique, financements OPCO, démarche Qualiopi.
           </p>
+          </div>
         </section>
 
-        <section id="questions" className="mx-auto max-w-3xl scroll-mt-24 px-6 pb-24">
+        <section id="questions" className="scroll-mt-20 bg-indigo-50 px-6 py-24">
+          <div className="mx-auto max-w-3xl">
           <h2 className="text-center text-3xl font-semibold tracking-tight">Les questions qu&apos;un dirigeant pose</h2>
-          <div className="mt-10 divide-y divide-zinc-200 border-y border-zinc-200">
+          <div className="mt-10 space-y-3">
             {FAQ.map(({ q, a }) => (
-              <details key={q} className="group py-5">
+              <details key={q} className="group rounded-2xl bg-white p-5 shadow-sm">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
                   {q}
                   <ChevronDown className="h-5 w-5 shrink-0 text-zinc-500 transition group-open:rotate-180" aria-hidden />
@@ -224,9 +231,10 @@ export default function Home() {
               </details>
             ))}
           </div>
+          </div>
         </section>
 
-        <section className="px-6 pb-16">
+        <section className="px-6 py-16">
           <Reveal className="mx-auto max-w-6xl">
             <div className="rounded-3xl bg-gradient-to-br from-blue-700 to-violet-700 px-6 py-20 text-center text-white">
               <h2 className={h2}>Apportez une procédure. Repartez avec une formation.</h2>

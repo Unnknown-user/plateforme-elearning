@@ -23,10 +23,9 @@ body {
 
 /* Animations de la page d'accueil publique. Désactivées si l'utilisateur demande moins de mouvement. */
 .reveal {
-  transition: opacity 0.7s ease, transform 0.7s ease;
+  transition: transform 0.7s ease;
 }
 .reveal-hidden {
-  opacity: 0;
   transform: translateY(28px);
 }
 @keyframes fade-up {
