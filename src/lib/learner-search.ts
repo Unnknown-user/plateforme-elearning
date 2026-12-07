@@ -1,7 +1,7 @@
 // Recherche d'apprenants par nom : insensible aux majuscules et aux accents, sur le nom complet.
 // Logique pure, testée dans learner-search.test.ts.
 
-export type Searchable = { fullName: string };
+export type Searchable = { fullName: string; lastName?: string | null };
 
 /** « Léa  FONTAINE » -> « lea fontaine » : sans accents, en minuscules, espaces simplifiés. */
 export function normalizeName(value: string): string {
@@ -25,26 +25,32 @@ export function filterLearners<T extends Searchable>(learners: readonly T[], que
 
 /** Tri par nom de famille (dernier mot du nom complet), puis par prénom. */
 export function sortByFamilyName<T extends Searchable>(learners: readonly T[]): T[] {
-  const key = (fullName: string) => {
-    const parts = normalizeName(fullName).split(" ");
-    return [parts[parts.length - 1] ?? "", parts.slice(0, -1).join(" ")] as const;
+  const key = ({ fullName, lastName }: Searchable) => {
+    const { family, given } = splitName(fullName, lastName);
+    return [normalizeName(family), normalizeName(given)] as const;
   };
   return [...learners].sort((a, b) => {
-    const [familyA, firstA] = key(a.fullName);
-    const [familyB, firstB] = key(b.fullName);
+    const [familyA, firstA] = key(a);
+    const [familyB, firstB] = key(b);
     return familyA.localeCompare(familyB, "fr") || firstA.localeCompare(firstB, "fr");
   });
 }
 
 /**
  * « Léa Fontaine » -> « FONTAINE Léa » : nom de famille en majuscules, en premier.
- * Hypothèse : le nom de famille est le dernier mot (le profil n'a qu'un champ « nom complet »).
- * Un nom de famille composé (« Le Gall ») sera donc coupé ; à corriger en séparant prénom et nom
- * dans le profil lors de la création des comptes (étape 11).
+ * Le nom de famille enregistré dans le profil fait foi (« Le Gall » reste entier) ; à défaut,
+ * c'est le dernier mot du nom complet.
  */
-export function formatFamilyFirst(fullName: string): string {
-  const parts = fullName.trim().split(/\s+/);
-  if (parts.length < 2) return fullName.trim().toLocaleUpperCase("fr");
-  const family = parts[parts.length - 1]!.toLocaleUpperCase("fr");
-  return `${family} ${parts.slice(0, -1).join(" ")}`;
+export function formatFamilyFirst(fullName: string, lastName?: string | null): string {
+  const { family, given } = splitName(fullName, lastName);
+  return given ? `${family.toLocaleUpperCase("fr")} ${given}` : family.toLocaleUpperCase("fr");
+}
+
+/** Sépare le nom de famille du reste du nom complet. */
+function splitName(fullName: string, lastName?: string | null): { family: string; given: string } {
+  const full = fullName.trim().replace(/\s+/g, " ");
+  const known = lastName?.trim();
+  if (known && full.endsWith(known)) return { family: known, given: full.slice(0, -known.length).trim() };
+  const parts = full.split(" ");
+  return { family: parts[parts.length - 1] ?? "", given: parts.slice(0, -1).join(" ") };
 }

@@ -53,7 +53,7 @@ Ajout validé : une **page d'accueil publique légère** (option A, dernière é
 - [x] **Étape 8** — Quiz : modifier et réordonner les questions après création (fonction SQL `update_question`, migration 0006, tests sur base réelle) — 2026-10-20
 - [x] **Étape 9** — Dupliquer un parcours (modules, contenus, quiz, PDF ; copie en brouillon ; fonction SQL `duplicate_course`, migration 0007, tests sur base réelle) — 2026-10-20
 - [x] **Étape 10** — Inscription des apprenants aux parcours, individuelle (10a : table `enrollments`, règle d'accès unique `can_access_course`, migrations 0008 + correctif 0009) et par groupe (10b : groupes d'apprenants, page « Groupes », migration 0010) ; l'apprenant ne voit que les parcours publiés auxquels il est inscrit. Recherche par nom et cases à cocher pour inscrire. Tests sur base réelle 60/60 — 2026-10-20
-- [ ] **Étape 11** — Création / invitation des utilisateurs depuis l'interface (admin) ; touche à la sécurité (clé de service côté serveur uniquement)
+- [~] **Étape 11** — Invitation des utilisateurs par lien (page « Utilisateurs », page `/invitation`, prénom et nom séparés, migration 0011). Code écrit le 2026-12-07 ; reste à appliquer la migration, ajouter `SUPABASE_SECRET_KEY` et essayer le parcours d'invitation de bout en bout
 - [ ] **Étape 12** — Tableau de bord administrateur : taux de complétion, apprenants en retard, parcours les plus suivis
 - [ ] **Étape 13** — Marque blanche poussée : texte d'accueil et bandeau de connexion par organisme, attestation aux couleurs de l'organisme
 - [ ] **Étape 14** — Qualiopi : évaluation à chaud en fin de parcours, registre numéroté des attestations, modèle d'attestation personnalisable (contenu à fournir par Mélissa)
@@ -100,6 +100,10 @@ Ajout validé : une **page d'accueil publique légère** (option A, dernière é
 | 2026-10-20 | Modification d'une question de quiz par fonction SQL `update_question` ; choix recréés, tentatives déjà enregistrées non recalculées | Pas de question à moitié modifiée ; l'historique des notes reste fidèle à ce que l'apprenant a vu |
 | 2026-10-20 | Noms d'apprenants affichés « NOM Prénom » (suivi, exports CSV, attestation, listes d'inscription) et triés par nom de famille ; le nom de famille est le dernier mot du nom complet | Demande de Mélissa ; hypothèse à lever en séparant prénom et nom à l'étape 11 (limite : « Le Gall ») |
 | 2026-10-20 | Tests sur base réelle : délai relevé à 30 s | Les tests passent par Internet ; 5 s provoquait des échecs aléatoires |
+| 2026-12-07 | Invitation par lien copié par l'administrateur (pas d'e-mail) ; jeton placé après « # » et consommé seulement à la validation ; rôles invitables : formateur et apprenant ; pas de nouveau lien pour un administrateur | Choix de Mélissa (option A) : gratuit, aucun mot de passe manipulé par l'administrateur |
+| 2026-12-07 | Clé « secret » Supabase utilisée uniquement côté serveur (`src/lib/supabase/admin.ts`), après contrôle du rôle ; organisme toujours pris dans la session | Seul moyen de créer des comptes ; elle ignore les règles d'isolation |
+| 2026-12-07 | Next.js 16.4.0 → 16.4.6 | La version précédente a une faille publiée et bloquait la compilation |
+| 2026-12-07 | Cible confirmée : PME / ETI ; ergonomie à faire évoluer en s'inspirant de 360Learning (principes, sans copier la marque) | Demande de Mélissa |
 | 2026-10-09 | `@types/node` en v24 | Aligné sur Node 24 ; évite un conflit de dépendances avec Vitest |
 
 ## Plus tard (hors périmètre)
@@ -113,13 +117,13 @@ Classée par priorité. Marqueur : ⚠️ À REVOIR AVANT MISE EN VENTE. À trai
 
 ### Priorité 1 — Obligatoire avant tout pilote avec de vrais apprenants
 1. ⚠️ **RGPD** : registre des traitements, information des personnes, droit d'accès / effacement (y compris tentatives de quiz et traces), durée de conservation, contrats de sous-traitance (Supabase, Vercel), politique de confidentialité, mentions légales du site.
-2. ⚠️ **Sécurité** : audit de l'isolation entre organismes (règles RLS et fonctions SQL `submit_quiz_attempt`, `mark_content_done`, `track_course_time`), politique de mots de passe, double authentification, « mot de passe oublié », invitation des utilisateurs par e-mail (aujourd'hui : création par SQL), limitation des tentatives de connexion, sauvegardes, journal d'accès.
+2. ⚠️ **Sécurité** : audit de l'isolation entre organismes (règles RLS et fonctions SQL `submit_quiz_attempt`, `mark_content_done`, `track_course_time`), politique de mots de passe, double authentification, « mot de passe oublié », envoi automatique des invitations par e-mail (aujourd'hui : lien copié à la main), désactivation et suppression d'un compte, audit des usages de la clé « secret », limitation des tentatives de connexion, sauvegardes, journal d'accès.
 3. ⚠️ **Comptes de démo** : mot de passe unique et simple, tables d'authentification alimentées par SQL direct : à supprimer avant toute mise en production.
 
 ### Priorité 2 — Avant la mise en vente
 4. ⚠️ **Conformité Qualiopi et attestation** : format « NOM Prénom » de l'attestation à valider ; mentions de l'attestation et colonnes des exports à valider avec Mélissa et un auditeur ; registre numéroté des attestations émises ; signature électronique ; modèle personnalisable ; évaluations à chaud / à froid ; émargement.
 5. ⚠️ **Fiabilité des traces** : le temps passé mesure la présence active à l'écran (approximation, pas une preuve d'assiduité) ; « contenu terminé » est déclaratif ; la règle d'avancement est à valider.
-6. ⚠️ **Quiz** : règle de notation à valider (points partiels ? pondération ?) ; questions non modifiables ni réordonnables après création ; pas de banque de questions, de tirage aléatoire ni de chronomètre.
+6. ⚠️ **Quiz** : règle de notation à valider (points partiels ? pondération ?) ; pas de banque de questions, de tirage aléatoire ni de chronomètre.
 7. ⚠️ **Hébergement de production** : environnements séparés (test / production), supervision, plan de reprise, nom de domaine, sous-domaine par organisme, e-mails transactionnels.
 8. ⚠️ **Fichiers** : suppression d'un module / parcours = PDF et anciens logos laissés dans le stockage ; un PDF est lisible par tout membre de l'organisme qui connaît son chemin (contrôle d'accès au niveau du parcours à ajouter) ; pas de redimensionnement ni d'analyse antivirus des fichiers envoyés ; WebP non géré dans le PDF.
 9. ⚠️ **Page d'accueil publique** : textes commerciaux, tarifs, mentions légales, adresse de contact réelle.

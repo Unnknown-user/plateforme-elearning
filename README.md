@@ -117,3 +117,11 @@ Entre deux démos (tentatives de quiz limitées, couleurs modifiées), dans le S
 | `NEXT_PUBLIC_SUPABASE_URL` | Adresse du projet Supabase |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clé « publishable » Supabase (jamais la clé secret) |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Adresse affichée sur la page d'accueil pour « Demander une démonstration » (facultatif) |
+
+## Inviter des utilisateurs
+
+1. Applique `supabase/migrations/0011_profile_names.sql` dans le SQL Editor de Supabase.
+2. Dans Supabase, **Project Settings → API Keys**, copie la clé **secret** (`sb_secret_...`) et ajoute dans `.env.local` une ligne `SUPABASE_SECRET_KEY="..."`. Cette clé donne tous les droits : ne la partage jamais.
+3. Redémarre l'application, connecte-toi en administrateur, menu **Utilisateurs** : saisis la personne, copie le lien et envoie-le-lui. Elle choisit son mot de passe.
+
+« Nouveau lien » sert à une personne qui a perdu son lien ou oublié son mot de passe.

@@ -66,7 +66,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ cour
       primaryColor: organization.primaryColor,
       logo: await fetchLogo(organization.logoUrl),
     },
-    learnerName: formatFamilyFirst(row.learner.fullName),
+    learnerName: formatFamilyFirst(row.learner.fullName, row.learner.lastName),
     courseTitle: row.course.title,
     plannedMinutes: row.course.durationMinutes,
     timeSeconds: row.tracking.timeSeconds,

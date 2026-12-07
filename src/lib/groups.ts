@@ -44,11 +44,11 @@ export async function getGroup(id: string): Promise<GroupDetail | null> {
       .select("id, name, group_members(learner_id), group_enrollments(courses(id, title, status))")
       .eq("id", id)
       .maybeSingle<DetailRow>(),
-    supabase.from("profiles").select("id, full_name").eq("role", "learner").returns<{ id: string; full_name: string }[]>(),
+    supabase.from("profiles").select("id, full_name, last_name").eq("role", "learner").returns<{ id: string; full_name: string; last_name: string | null }[]>(),
   ]);
   if (!group.data) return null;
 
-  const all = (learners.data ?? []).map((l) => ({ id: l.id, fullName: l.full_name }));
+  const all = (learners.data ?? []).map((l) => ({ id: l.id, fullName: l.full_name, lastName: l.last_name }));
   const memberIds = new Set(group.data.group_members.map((m) => m.learner_id));
   return {
     id: group.data.id,

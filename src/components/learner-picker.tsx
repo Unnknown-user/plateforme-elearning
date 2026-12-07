@@ -96,7 +96,7 @@ export function LearnerPicker({
               <li key={learner.id}>
                 <label className="flex cursor-pointer items-center gap-3 px-4 py-2 text-sm text-zinc-900 hover:bg-zinc-50">
                   <input type="checkbox" checked={selected.has(learner.id)} onChange={() => toggle(learner.id)} className="h-4 w-4" />
-                  {formatFamilyFirst(learner.fullName)}
+                  {formatFamilyFirst(learner.fullName, learner.lastName)}
                 </label>
               </li>
             ))}

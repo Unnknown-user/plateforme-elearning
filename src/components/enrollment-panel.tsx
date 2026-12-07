@@ -78,7 +78,7 @@ export function EnrollmentPanel({ courseId, published, data }: { courseId: strin
         <ul className="divide-y divide-zinc-100 rounded-lg border border-zinc-200">
           {sortByFamilyName(enrolled).map((learner) => (
             <li key={learner.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
-              <span className="font-medium text-zinc-900">{formatFamilyFirst(learner.fullName)}</span>
+              <span className="font-medium text-zinc-900">{formatFamilyFirst(learner.fullName, learner.lastName)}</span>
               <form action={unenrollLearner}>
                 <input type="hidden" name="courseId" value={courseId} />
                 <input type="hidden" name="learnerId" value={learner.id} />

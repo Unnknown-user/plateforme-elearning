@@ -12,7 +12,7 @@ export type TrackedCourse = {
   contentIds: string[];
   quizzes: { id: string; title: string }[];
 };
-export type TrackedLearner = { id: string; fullName: string };
+export type TrackedLearner = { id: string; fullName: string; lastName: string | null };
 export type TrackingRow = { learner: TrackedLearner; course: TrackedCourse; tracking: CourseTracking };
 export type AttemptDetail = {
   learnerId: string;
@@ -72,11 +72,11 @@ export async function loadTracking(options: { learnerId?: string; courseId?: str
     }),
   }));
 
-  let learnerQuery = supabase.from("profiles").select("id, full_name").eq("role", "learner").order("full_name");
+  let learnerQuery = supabase.from("profiles").select("id, full_name, last_name").eq("role", "learner").order("full_name");
   if (options.learnerId) learnerQuery = learnerQuery.eq("id", options.learnerId);
-  const { data: learnerRows } = await learnerQuery.returns<{ id: string; full_name: string }[]>();
+  const { data: learnerRows } = await learnerQuery.returns<{ id: string; full_name: string; last_name: string | null }[]>();
   // Classés par nom de famille, comme dans les listes d'inscription : l'ordre se retrouve dans le tableau et les exports.
-  const learners = sortByFamilyName((learnerRows ?? []).map((l) => ({ id: l.id, fullName: l.full_name })));
+  const learners = sortByFamilyName((learnerRows ?? []).map((l) => ({ id: l.id, fullName: l.full_name, lastName: l.last_name })));
 
   const learnerIds = learners.map((l) => l.id);
   const contentIds = courses.flatMap((c) => c.contentIds);

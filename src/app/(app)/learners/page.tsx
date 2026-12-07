@@ -77,7 +77,7 @@ export default async function LearnersPage() {
                       >
                         {initials(learner.fullName)}
                       </span>
-                      <span className="font-medium text-zinc-900">{formatFamilyFirst(learner.fullName)}</span>
+                      <span className="font-medium text-zinc-900">{formatFamilyFirst(learner.fullName, learner.lastName)}</span>
                     </span>
                   </td>
                   <td className="px-4 py-3 text-zinc-800">{course.title}</td>

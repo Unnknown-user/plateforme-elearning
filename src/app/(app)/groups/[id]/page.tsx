@@ -47,7 +47,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
           <ul className="mb-4 divide-y divide-zinc-100 rounded-lg border border-zinc-200">
             {sortByFamilyName(group.members).map((member) => (
               <li key={member.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
-                <span className="font-medium text-zinc-900">{formatFamilyFirst(member.fullName)}</span>
+                <span className="font-medium text-zinc-900">{formatFamilyFirst(member.fullName, member.lastName)}</span>
                 <form action={removeMember}>
                   <input type="hidden" name="groupId" value={group.id} />
                   <input type="hidden" name="learnerId" value={member.id} />

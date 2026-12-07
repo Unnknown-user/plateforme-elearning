@@ -54,3 +54,16 @@ describe("formatFamilyFirst", () => {
     expect(formatFamilyFirst("Madonna")).toBe("MADONNA");
   });
 });
+
+describe("nom de famille composé", () => {
+  it("garde « Le Gall » entier quand le profil le précise", async () => {
+    const { formatFamilyFirst, sortByFamilyName } = await import("./learner-search");
+    expect(formatFamilyFirst("Anne Le Gall", "Le Gall")).toBe("LE GALL Anne");
+    expect(formatFamilyFirst("Anne Le Gall")).toBe("GALL Anne Le");
+    const sorted = sortByFamilyName([
+      { fullName: "Paul Martin", lastName: "Martin" },
+      { fullName: "Anne Le Gall", lastName: "Le Gall" },
+    ]);
+    expect(sorted.map((p) => p.fullName)).toEqual(["Anne Le Gall", "Paul Martin"]);
+  });
+});

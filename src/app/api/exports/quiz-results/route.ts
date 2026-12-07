@@ -12,7 +12,7 @@ export async function GET() {
   if (!can(user.role, "reports:export")) return Response.json({ error: "Accès refusé." }, { status: 403 });
 
   const { attempts, courses, learners } = await loadTracking();
-  const learnerName = new Map(learners.map((l) => [l.id, formatFamilyFirst(l.fullName)]));
+  const learnerName = new Map(learners.map((l) => [l.id, formatFamilyFirst(l.fullName, l.lastName)]));
   const quizInfo = new Map(courses.flatMap((c) => c.quizzes.map((q) => [q.id, { quiz: q.title, course: c.title }] as const)));
 
   const counters = new Map<string, number>();

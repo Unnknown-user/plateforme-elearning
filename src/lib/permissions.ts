@@ -32,7 +32,7 @@ export function canAccessOrganization(userOrganizationId: string, targetOrganiza
   return userOrganizationId === targetOrganizationId;
 }
 
-export type MenuIcon = "learner" | "courses" | "learners" | "groups" | "settings";
+export type MenuIcon = "learner" | "courses" | "learners" | "groups" | "users" | "settings";
 export type MenuItem = { label: string; href: string; icon: MenuIcon };
 
 /** Menu affiché selon le rôle (libellés visibles en français). */
@@ -43,6 +43,7 @@ export function getMenu(role: Role): MenuItem[] {
   if (can(role, "learners:view")) items.push({ label: "Apprenants et suivi", href: "/learners", icon: "learners" });
   if (can(role, "learners:view")) items.push({ label: "Groupes", href: "/groups", icon: "groups" });
   if (can(role, "organization:manage")) {
+    items.push({ label: "Utilisateurs", href: "/users", icon: "users" });
     items.push({ label: "Paramètres de l'organisme", href: "/settings", icon: "settings" });
   }
   return items;
