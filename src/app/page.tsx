@@ -21,9 +21,9 @@ const NAV = [
 ];
 
 const PAINS: { pain: string; answer: string; icon: LucideIcon; card: string }[] = [
-  { pain: "«\u00a0Je réexplique tout à chaque nouvel arrivant.\u00a0»", answer: "Vous l'expliquez une fois. La plateforme le transmet à tous les suivants.", icon: UserCheck, card: "bg-gradient-to-br from-sky-600 to-blue-700 text-white" },
-  { pain: "«\u00a0Quand il part, son savoir-faire part avec lui.\u00a0»", answer: "Ses méthodes deviennent des formations qui restent dans l'entreprise.", icon: Send, card: "bg-gradient-to-br from-orange-600 to-rose-600 text-white" },
-  { pain: "«\u00a0En cas de contrôle, je cherche les preuves partout.\u00a0»", answer: "Qui a suivi quoi, quand, avec quel résultat : tout est au même endroit.", icon: ShieldCheck, card: "bg-gradient-to-br from-emerald-700 to-teal-700 text-white" },
+  { pain: "«\u00a0Je réexplique tout à chaque nouvel arrivant.\u00a0»", answer: "Vous l'expliquez une fois. La plateforme le transmet à tous les suivants.", icon: UserCheck, card: "bg-gradient-to-br from-indigo-700 to-indigo-950 text-white" },
+  { pain: "«\u00a0Quand il part, son savoir-faire part avec lui.\u00a0»", answer: "Ses méthodes deviennent des formations qui restent dans l'entreprise.", icon: Send, card: "bg-gradient-to-br from-indigo-600 to-violet-900 text-white" },
+  { pain: "«\u00a0En cas de contrôle, je cherche les preuves partout.\u00a0»", answer: "Qui a suivi quoi, quand, avec quel résultat : tout est au même endroit.", icon: ShieldCheck, card: "bg-gradient-to-br from-blue-700 to-indigo-950 text-white" },
 ];
 
 const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
@@ -69,7 +69,7 @@ export default function Home() {
       </header>
 
       <main>
-        <section className="relative isolate bg-zinc-950 px-6 pb-24 pt-20 text-white">
+        <section className="relative isolate bg-slate-950 px-6 pb-24 pt-20 text-white">
           <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
             <div className="drift absolute -left-32 -top-24 h-96 w-96 rounded-full bg-blue-600/50 blur-3xl" />
             <div className="drift-slow absolute -right-24 top-24 h-[28rem] w-[28rem] rounded-full bg-violet-600/40 blur-3xl" />
@@ -101,7 +101,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="assistant" className="scroll-mt-16 bg-gradient-to-br from-violet-700 via-indigo-700 to-blue-700 px-6 py-24 text-white">
+        <section id="assistant" className="scroll-mt-16 bg-gradient-to-b from-slate-950 to-indigo-950 px-6 py-24 text-white">
           <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
           <Reveal>
             <h2 className={h2}>La réponse est dans vos documents. Plus besoin de vous la demander.</h2>
@@ -127,16 +127,16 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="relative bg-gradient-to-b from-slate-950 to-indigo-950 px-6 py-24 text-white">
+        <section className="bg-indigo-50 px-6 py-24">
           <Reveal className="mx-auto mb-14 max-w-3xl text-center">
             <h2 className={h2}>Au bureau, à l&apos;atelier, dans la poche.</h2>
-            <p className="mt-4 text-lg text-indigo-200">La même plateforme sur ordinateur, tablette et téléphone, sans rien installer.</p>
+            <p className="mt-4 text-lg text-zinc-600">La même plateforme sur ordinateur, tablette et téléphone, sans rien installer.</p>
           </Reveal>
           <DeviceShowcase />
-          <p className="mt-6 text-center text-xs text-indigo-300">Maquettes avec des données fictives.</p>
+          <p className="mt-6 text-center text-xs text-zinc-500">Maquettes avec des données fictives.</p>
         </section>
 
-        <section className="bg-amber-50 px-6 py-24">
+        <section className="bg-white px-6 py-24">
           <div className="mx-auto max-w-6xl">
           <Reveal>
             <h2 className={`${h2} max-w-3xl`}>Vous vous êtes déjà dit ça ?</h2>
@@ -157,7 +157,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="comment" className="scroll-mt-20 bg-gradient-to-b from-sky-100 to-blue-100 px-6 py-24">
+        <section id="comment" className="scroll-mt-20 bg-indigo-50 px-6 py-24">
           <div className="mx-auto max-w-6xl">
             <Reveal>
               <h2 className={`${h2} text-center`}>Trois gestes. Pas une usine à gaz.</h2>
@@ -167,10 +167,10 @@ export default function Home() {
                 <li key={title}>
                   <Reveal delay={i * 120} className="h-full">
                     <div className="relative h-full overflow-hidden rounded-3xl bg-white p-8 ring-1 ring-zinc-200">
-                      <span aria-hidden className="absolute -right-3 -top-8 text-[9rem] font-semibold leading-none text-blue-100">
+                      <span aria-hidden className="absolute -right-3 -top-8 text-[9rem] font-semibold leading-none text-indigo-100">
                         {i + 1}
                       </span>
-                      <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-violet-600 text-white">
+                      <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white">
                         <Icon className="h-6 w-6" aria-hidden />
                       </span>
                       <h3 className="relative mt-6 text-2xl font-semibold">{title}</h3>
@@ -186,7 +186,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="cas-usage" className="scroll-mt-20 bg-gradient-to-b from-violet-100 to-fuchsia-50 px-6 py-24">
+        <section id="cas-usage" className="scroll-mt-20 bg-white px-6 py-24">
           <div className="mx-auto max-w-5xl">
             <Reveal>
               <h2 className={`${h2} text-center`}>Par où commencez-vous ?</h2>
@@ -197,7 +197,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="bg-zinc-950 px-6 py-24 text-white">
+        <section className="bg-gradient-to-b from-indigo-950 to-slate-950 px-6 py-24 text-white">
           <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
             <Reveal>
               <h2 className={h2}>Le jour du contrôle, vous êtes prêt.</h2>
@@ -236,7 +236,7 @@ export default function Home() {
 
         <section className="px-6 py-16">
           <Reveal className="mx-auto max-w-6xl">
-            <div className="rounded-3xl bg-gradient-to-br from-blue-700 to-violet-700 px-6 py-20 text-center text-white">
+            <div className="rounded-3xl bg-gradient-to-br from-indigo-700 to-violet-800 px-6 py-20 text-center text-white">
               <h2 className={h2}>Apportez une procédure. Repartez avec une formation.</h2>
               <p className="mx-auto mt-4 max-w-xl text-lg text-blue-100">15 minutes de démonstration, sur un cas qui ressemble au vôtre.</p>
               <a href={demoLink} className={`${primary} mt-9 bg-white text-zinc-900 hover:scale-105`}>
