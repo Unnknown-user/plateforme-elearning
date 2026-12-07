@@ -35,6 +35,7 @@ const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
 const PROOFS = ["Progression et résultats de chaque salarié", "Liste des personnes à relancer", "Exports pour Excel", "Attestation à votre nom en un clic"];
 
 const FAQ = [
+  { q: "Peut-on commencer sans l'IA ?", a: "Oui. Les formations, les quiz, le suivi, les attestations et la recherche dans vos documents fonctionnent sans IA ni clé. L'IA s'active en option." },
   { q: "La plateforme porte-t-elle notre marque ?", a: "Oui : vos salariés voient votre nom, votre logo et votre couleur." },
   { q: "Faut-il des compétences techniques ?", a: "Non. Les écrans sont conçus pour des dirigeants, des responsables RH, des formateurs et des managers." },
   { q: "L'IA publie-t-elle des formations toute seule ?", a: "Jamais. Elle prépare un brouillon ; une personne de votre entreprise le relit, le corrige et le publie." },

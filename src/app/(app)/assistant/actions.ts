@@ -45,6 +45,19 @@ export async function askAssistant(history: unknown, rawQuestion: string): Promi
   return answerQuestion(apiKey, user.organization.name, groupBySource(passages), turns, question);
 }
 
+export type SearchResult = { ok: true; passages: { source: string; content: string }[] } | { ok: false; error: string };
+
+/** Recherche sans IA (gratuite), avec les droits de la personne. Rien n'est enregistré. */
+export async function searchDocuments(rawQuery: string): Promise<SearchResult> {
+  await requireUser();
+  const query = String(rawQuery ?? "").trim().slice(0, 200);
+  if (!query) return { ok: true, passages: [] };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("search_knowledge", { p_query: query, p_limit: 8 });
+  if (error) return { ok: false, error: "La recherche a échoué. Réessayez." };
+  return { ok: true, passages: (data ?? []) as { source: string; content: string }[] };
+}
+
 export async function addDocument(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireUser("organization:manage");
   const title = validateTitle(String(formData.get("title") ?? ""), "Le titre du document");

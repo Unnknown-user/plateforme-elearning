@@ -118,6 +118,7 @@ Ajout validé : une **page d'accueil publique légère** (option A, dernière é
 | 2026-12-07 | Site réécrit autour du message « Le service formation que votre entreprise n'a pas encore » (formulation de Mélissa) ; visuels = scènes animées du produit (exemples signalés fictifs), pas de photos de banque d'images ; les fonctions d'IA annoncées sont à essayer avant de montrer le site | Demande d'un site plus percutant |
 | 2026-12-07 | Charte commune site / plateforme : menu sombre teinté à la couleur de l'organisme, pastille blanche active, indicateurs en dégradé, connexion et invitation sombres ; maquettes ordinateur / tablette / téléphone dessinées en code sur le site | Demande de Mélissa ; la marque blanche reste portée par la couleur de chaque organisme |
 | 2026-12-07 | Site : fonds limités à une famille (bleu nuit, indigo très clair, blanc) ; maquettes détaillées fidèles à la plateforme (créer une formation, suivre l'équipe, se former), dessinées à taille réelle puis réduites | Demande de Mélissa : couleurs plus harmonieuses, visuels plus précis |
+| 2026-12-07 | Recherche gratuite sans IA dans les documents et formations (page Assistant) ; l'IA devient une option activée par la clé de l'organisme | Une PME peut démarrer sans frais ni compte API ; démos plus simples |
 | 2026-10-09 | `@types/node` en v24 | Aligné sur Node 24 ; évite un conflit de dépendances avec Vitest |
 
 ## Plus tard (hors périmètre)
