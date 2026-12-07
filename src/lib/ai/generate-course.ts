@@ -9,6 +9,7 @@ const SYSTEM = `Tu es ingénieur pédagogique. À partir du document fourni par 
 
 Méthode :
 - Formule 3 à 5 objectifs pédagogiques observables, avec des verbes d'action (taxonomie de Bloom).
+- Les titres de modules ne contiennent ni « Module » ni numéro (la plateforme numérote elle-même).
 - Découpe en 2 à 5 modules qui progressent du plus simple au plus complexe, chacun avec 1 à 3 contenus courts (100 à 250 mots), clairs et concrets.
 - Propose un quiz de 4 à 6 questions qui évaluent les objectifs, avec des explications. Types : single (une seule bonne réponse), multiple (au moins une réponse fausse), true_false (choix exactement « Vrai » et « Faux »).
 - Estime la durée en minutes.
