@@ -47,3 +47,18 @@ describe("tableau de bord", () => {
     expect(setupSteps({ branded: false, courses: 2, learners: 1, enrollments: 0 }).map((s) => s.done)).toEqual([false, true, true, false]);
   });
 });
+
+describe("suivi regroupé par personne", () => {
+  it("résume les parcours de chacun en gardant l'ordre reçu", async () => {
+    const { groupByLearner } = await import("./dashboard");
+    const done = row("a", "X", "completed", "2026-11-01T10:00:00Z");
+    done.tracking.percent = 100;
+    done.tracking.timeSeconds = 60;
+    const started = row("a", "Y", "in_progress", "2026-12-01T10:00:00Z");
+    started.tracking.percent = 25;
+    started.tracking.timeSeconds = 30;
+    const [a, b] = groupByLearner([done, started, row("b", "X", "not_started")]);
+    expect(a).toMatchObject({ learnerId: "a", completed: 1, inProgress: 1, notStarted: 0, percent: 63, timeSeconds: 90, lastActivityAt: "2026-12-01T10:00:00Z" });
+    expect(b).toMatchObject({ learnerId: "b", notStarted: 1, percent: 0, lastActivityAt: null });
+  });
+});

@@ -55,3 +55,35 @@ export function setupSteps(input: { branded: boolean; courses: number; learners:
     { label: "Inscrivez-les à un parcours", href: "/courses", done: input.enrollments > 0 },
   ];
 }
+
+export type LearnerSummary<T> = {
+  learnerId: string;
+  rows: T[];
+  completed: number;
+  inProgress: number;
+  notStarted: number;
+  /** Moyenne des progressions de ses parcours. */
+  percent: number;
+  timeSeconds: number;
+  lastActivityAt: string | null;
+};
+
+/** Regroupe le suivi par personne, en gardant l'ordre des lignes reçues (triées par nom). */
+export function groupByLearner<T extends Row>(rows: readonly T[]): LearnerSummary<T>[] {
+  const groups = new Map<string, T[]>();
+  for (const row of rows) groups.set(row.learner.id, [...(groups.get(row.learner.id) ?? []), row]);
+  return [...groups].map(([learnerId, list]) => {
+    const count = (status: CourseTracking["status"]) => list.filter((r) => r.tracking.status === status).length;
+    const dates = list.flatMap((r) => (r.tracking.lastActivityAt ? [r.tracking.lastActivityAt] : []));
+    return {
+      learnerId,
+      rows: list,
+      completed: count("completed"),
+      inProgress: count("in_progress"),
+      notStarted: count("not_started"),
+      percent: Math.round(list.reduce((sum, r) => sum + r.tracking.percent, 0) / list.length),
+      timeSeconds: list.reduce((sum, r) => sum + r.tracking.timeSeconds, 0),
+      lastActivityAt: dates.sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null,
+    };
+  });
+}

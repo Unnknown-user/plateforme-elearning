@@ -1,13 +1,12 @@
 import { Award, BarChart3, CheckCircle2, ClipboardList, Download, Users } from "lucide-react";
-import { ProgressBar, StatCard, TrackingBadge } from "@/components/course-ui";
+import { StatCard } from "@/components/course-ui";
 import { Card, PageHeader } from "@/components/page-header";
-import { initials } from "@/lib/branding";
+import { groupByLearner } from "@/lib/dashboard";
 import { formatFamilyFirst } from "@/lib/learner-search";
 import { formatDateFr, formatSeconds } from "@/lib/tracking";
 import { loadTracking } from "@/lib/tracking-data";
 import { requireUser } from "@/lib/session";
-
-const AVATAR_COLORS = ["#7c3aed", "#059669", "#d97706", "#db2777", "#0891b2", "#4f46e5"];
+import { TrackingTable, type PersonTracking } from "./tracking-table";
 
 export default async function LearnersPage() {
   await requireUser("learners:view");
@@ -17,7 +16,33 @@ export default async function LearnersPage() {
   const completed = rows.filter((r) => r.tracking.status === "completed").length;
   const inProgress = rows.filter((r) => r.tracking.status === "in_progress").length;
   const totalSeconds = rows.reduce((sum, r) => sum + r.tracking.timeSeconds, 0);
-  const colorOf = new Map(learners.map((l, i) => [l.id, AVATAR_COLORS[i % AVATAR_COLORS.length]!]));
+
+  // Textes préparés côté serveur : le tableau n'a plus qu'à les afficher, filtrer et déplier.
+  const people: PersonTracking[] = groupByLearner(rows).map((group) => {
+    const { learner } = group.rows[0]!;
+    return {
+      id: group.learnerId,
+      fullName: learner.fullName,
+      lastName: learner.lastName,
+      displayName: formatFamilyFirst(learner.fullName, learner.lastName),
+      completed: group.completed,
+      inProgress: group.inProgress,
+      notStarted: group.notStarted,
+      percent: group.percent,
+      time: formatSeconds(group.timeSeconds),
+      lastActivity: formatDateFr(group.lastActivityAt),
+      courses: group.rows.map(({ course, tracking: t }) => ({
+        id: course.id,
+        title: course.title,
+        status: t.status,
+        percent: t.percent,
+        time: formatSeconds(t.timeSeconds),
+        quiz: t.totalQuizzes === 0 ? "—" : `${t.passedQuizzes}/${t.totalQuizzes} réussi${t.passedQuizzes > 1 ? "s" : ""}${t.averageBestScore !== null ? ` · ${t.averageBestScore} %` : ""}`,
+        lastActivity: formatDateFr(t.lastActivityAt),
+        attestationHref: t.status === "completed" ? `/api/attestation/${course.id}?learner=${learner.id}` : null,
+      })),
+    };
+  });
 
   return (
     <>
@@ -51,64 +76,7 @@ export default async function LearnersPage() {
           {courses.length === 0 ? "Aucun parcours publié pour le moment." : "Aucun apprenant n'est encore inscrit à un parcours publié."}
         </Card>
       ) : (
-        <Card className="overflow-x-auto p-0">
-          <table className="w-full min-w-[56rem] text-left text-sm">
-            <thead className="border-b border-zinc-200 bg-zinc-50 text-xs uppercase tracking-wide text-zinc-600">
-              <tr>
-                <th className="px-4 py-3 font-medium">Apprenant</th>
-                <th className="px-4 py-3 font-medium">Parcours</th>
-                <th className="px-4 py-3 font-medium">Statut</th>
-                <th className="w-44 px-4 py-3 font-medium">Progression</th>
-                <th className="px-4 py-3 font-medium">Temps</th>
-                <th className="px-4 py-3 font-medium">Quiz</th>
-                <th className="px-4 py-3 font-medium">Dernière activité</th>
-                <th className="px-4 py-3 font-medium">Attestation</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-100">
-              {rows.map(({ learner, course, tracking: t }) => (
-                <tr key={`${learner.id}-${course.id}`} className="align-middle">
-                  <td className="px-4 py-3">
-                    <span className="flex items-center gap-3">
-                      <span
-                        aria-hidden
-                        style={{ backgroundColor: colorOf.get(learner.id) }}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
-                      >
-                        {initials(learner.fullName)}
-                      </span>
-                      <span className="font-medium text-zinc-900">{formatFamilyFirst(learner.fullName, learner.lastName)}</span>
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-zinc-800">{course.title}</td>
-                  <td className="px-4 py-3">
-                    <TrackingBadge status={t.status} />
-                  </td>
-                  <td className="px-4 py-3">
-                    <ProgressBar percent={t.percent} status={t.status} />
-                  </td>
-                  <td className="px-4 py-3 text-zinc-700">{formatSeconds(t.timeSeconds)}</td>
-                  <td className="px-4 py-3 text-zinc-700">
-                    {t.totalQuizzes === 0 ? "—" : `${t.passedQuizzes}/${t.totalQuizzes} réussi${t.passedQuizzes > 1 ? "s" : ""}${t.averageBestScore !== null ? ` · ${t.averageBestScore} %` : ""}`}
-                  </td>
-                  <td className="px-4 py-3 text-zinc-700">{formatDateFr(t.lastActivityAt)}</td>
-                  <td className="px-4 py-3">
-                    {t.status === "completed" ? (
-                      <a
-                        href={`/api/attestation/${course.id}?learner=${learner.id}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-200"
-                      >
-                        <Award className="h-3.5 w-3.5" aria-hidden /> PDF
-                      </a>
-                    ) : (
-                      <span className="text-zinc-400">—</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
+        <TrackingTable people={people} />
       )}
       <p className="mt-4 text-sm text-zinc-600">
         Le temps passé mesure la présence active à l&apos;écran : c&apos;est une indication, pas une preuve d&apos;assiduité.
