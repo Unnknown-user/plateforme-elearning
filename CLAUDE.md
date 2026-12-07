@@ -57,7 +57,7 @@ Ajout validé : une **page d'accueil publique légère** (option A, dernière é
 - [x] **Étape 12 / lot 1** — Accueil par rôle : tableau de bord (complétion, « à relancer » = non commencé ou inactif depuis 14 jours, parcours les plus suivis, guide de démarrage), « Reprendre ma formation » pour l'apprenant, menu mobile, style modernisé — 2026-12-07
 - [x] **Lot 2** — Site vitrine refait : animations, cas d'usage par onglets, essai interactif de la marque blanche, questions fréquentes (cible PME / ETI) — 2026-12-07
 - [~] **IA 1** — Document (PDF ou texte) → parcours en brouillon avec objectifs et quiz, clé API Anthropic propre à chaque organisme (migration 0012). Code écrit le 2026-12-07 ; reste à appliquer la migration et à essayer avec une vraie clé
-- [ ] **IA 2** — Chatbot interne par entreprise (formations et documents RH généraux, jamais de dossiers individuels), même clé API. Validé par Mélissa le 2026-12-07
+- [~] **IA 2** — Assistant interne pour tous les salariés (documents de référence + formations accessibles à la personne, sources citées), même clé API, migration 0013. Code écrit le 2026-12-07 ; reste à appliquer la migration et à essayer avec une vraie clé
 - [ ] **Étape 13** — Marque blanche poussée : texte d'accueil et bandeau de connexion par organisme, attestation aux couleurs de l'organisme
 - [ ] **Étape 14** — Qualiopi : évaluation à chaud en fin de parcours, registre numéroté des attestations, modèle d'attestation personnalisable (contenu à fournir par Mélissa)
 - [ ] **Étape 15** — Site public : section « Qualiopi » (textes de Mélissa), capture / courte vidéo de démo, référencement de base
@@ -113,6 +113,7 @@ Ajout validé : une **page d'accueil publique légère** (option A, dernière é
 | 2026-12-07 | Chaque organisme apporte sa clé API Anthropic ; chiffrée (AES-256-GCM), table sans aucune règle d'accès, jamais réaffichée | L'organisme est facturé directement ; un abonnement Claude.ai ne peut pas être branché |
 | 2026-12-07 | Génération avec Claude Opus 5.5, sortie JSON contrôlée avant enregistrement, toujours en brouillon ; repli automatique d'Anthropic activé en cas de refus | Aucune publication sans relecture humaine |
 | 2026-12-07 | L'offre inclut l'accompagnement du client à la création de son compte API (`docs/accompagnement-api.md`) ; le client saisit lui-même sa clé | Décision de Mélissa ; la clé ne transite par personne d'autre |
+| 2026-12-07 | Assistant ouvert à tous les salariés ; questions et réponses non enregistrées ; réponses limitées aux documents fournis, avec sources ; 20 questions par heure et par personne | Choix de Mélissa ; limiter les données personnelles et la facture du client |
 | 2026-10-09 | `@types/node` en v24 | Aligné sur Node 24 ; évite un conflit de dépendances avec Vitest |
 
 ## Plus tard (hors périmètre)
@@ -142,5 +143,5 @@ Classée par priorité. Marqueur : ⚠️ À REVOIR AVANT MISE EN VENTE. À trai
 11. ⚠️ **Performance à l'échelle** : pagination des listes, index, mise en cache, volumétrie ; les règles d'accès (`can_access_course`, `is_enrolled`) sont des fonctions SQL appelées ligne par ligne, à mesurer avec beaucoup de données ; la liste des apprenants (inscriptions, groupes) n'est pas paginée.
 12. ⚠️ **Tests de bout en bout** (Playwright) en plus des tests unitaires et des tests sur base réelle ; la mesure du temps passé n'est pas testée dans un navigateur.
 13. ⚠️ **Dépendances de développement** : `npm audit` signale 5 vulnérabilités « high » dans l'outil de lint (`eslint-config-next` → `braces`), sans effet en production ; à traiter à la prochaine montée de version.
-14. ⚠️ **IA** : accord de sous-traitance et information RGPD pour l'envoi de documents à Anthropic ; mention des contenus générés par IA ; plafond et suivi de consommation par organisme ; durée d'exécution sur l'hébergeur ; coffre-fort pour les clés des clients.
+14. ⚠️ **IA** : accord de sous-traitance et information RGPD pour l'envoi de documents à Anthropic ; mention des contenus générés par IA ; plafond et suivi de consommation par organisme ; durée d'exécution sur l'hébergeur ; coffre-fort pour les clés des clients ; assistant : limite de questions en mémoire (à mettre en base), documents renvoyés à chaque question (recherche ciblée à prévoir au-delà de quelques dizaines de pages), qualité des réponses à évaluer sur un jeu de questions.
 15. ⚠️ SCORM / xAPI · facturation et abonnements · CGV / CGU · notifications e-mail · application mobile.

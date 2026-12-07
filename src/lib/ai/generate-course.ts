@@ -69,7 +69,7 @@ export async function checkApiKey(apiKey: string): Promise<string | null> {
   }
 }
 
-function explain(error: unknown): string {
+export function explain(error: unknown): string {
   if (error instanceof Anthropic.AuthenticationError) return "La clé API est refusée par Anthropic. Vérifiez-la dans les paramètres.";
   if (error instanceof Anthropic.PermissionDeniedError) return "Cette clé API n'a pas accès au modèle utilisé.";
   if (error instanceof Anthropic.RateLimitError) return "Limite d'utilisation atteinte sur votre compte Anthropic. Réessayez dans quelques minutes.";

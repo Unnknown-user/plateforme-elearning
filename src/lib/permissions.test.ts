@@ -45,8 +45,8 @@ describe("menu par rôle", () => {
     expect(labels("admin")).toContain("Paramètres de l'organisme");
   });
 
-  it("l'apprenant voit uniquement « Mes formations »", () => {
-    expect(labels("learner")).toEqual(["Mes formations"]);
+  it("l'apprenant voit uniquement « Mes formations » et l'assistant", () => {
+    expect(labels("learner")).toEqual(["Mes formations", "Assistant"]);
   });
 });
 

@@ -137,3 +137,7 @@ Après les scripts de départ, exécute `supabase/seed_demo_content.sql` puis de
 3. Crée une clé API sur https://platform.claude.com (compte API avec crédit ; un abonnement Claude.ai ne suffit pas).
 4. En administrateur : **Paramètres de l'organisme → Intelligence artificielle**, colle la clé.
 5. **Mes parcours → Nouveau parcours → Créer avec l'IA** : dépose un document sans données personnelles.
+
+## Assistant interne
+
+Applique `supabase/migrations/0013_knowledge.sql`. L'assistant utilise la même clé API que la génération de parcours. En administrateur, menu **Assistant** : ajoute des documents généraux (aucune donnée personnelle), puis pose une question.

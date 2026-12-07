@@ -32,7 +32,7 @@ export function canAccessOrganization(userOrganizationId: string, targetOrganiza
   return userOrganizationId === targetOrganizationId;
 }
 
-export type MenuIcon = "home" | "learner" | "courses" | "learners" | "groups" | "users" | "settings";
+export type MenuIcon = "assistant" | "home" | "learner" | "courses" | "learners" | "groups" | "users" | "settings";
 export type MenuItem = { label: string; href: string; icon: MenuIcon };
 
 /** Menu affiché selon le rôle (libellés visibles en français). */
@@ -47,6 +47,7 @@ export function getMenu(role: Role): MenuItem[] {
     items.push({ label: "Utilisateurs", href: "/users", icon: "users" });
     items.push({ label: "Paramètres de l'organisme", href: "/settings", icon: "settings" });
   }
+  items.push({ label: "Assistant", href: "/assistant", icon: "assistant" });
   return items;
 }
 
