@@ -11,7 +11,7 @@ export default function LoginPage() {
 
   return (
     <main className="grid min-h-screen bg-white md:grid-cols-2">
-      <section className="hidden flex-col justify-between bg-gradient-to-br from-blue-800 to-blue-600 p-12 text-white md:flex">
+      <section className="hidden flex-col justify-between bg-gradient-to-br from-zinc-950 via-indigo-950 to-violet-900 p-12 text-white md:flex">
         <span className="flex items-center gap-2 text-lg font-semibold">
           <GraduationCap className="h-7 w-7" aria-hidden /> Plateforme e-learning
         </span>

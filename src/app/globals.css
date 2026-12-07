@@ -71,3 +71,8 @@ body {
   .typing i:nth-child(3) { animation-delay: 0.3s; }
   .pulse-ring { animation: pulse-ring 1.2s ease-out infinite; }
 }
+
+/* Fond de l'espace connecté : clair, avec un halo à la couleur de l'organisme. */
+.app-surface {
+  background: radial-gradient(60rem 30rem at 100% 0%, color-mix(in srgb, var(--brand) 10%, transparent), transparent), #f8fafc;
+}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Award, BarChart3, Check, ChevronDown, FileUp, GraduationCap, Send, ShieldCheck, UserCheck, type LucideIcon } from "lucide-react";
 import { AssistantScene } from "@/components/landing/assistant-scene";
-import { BrandPlayground } from "@/components/landing/brand-playground";
+import { DeviceShowcase } from "@/components/landing/device-showcase";
 import { DocToCourse } from "@/components/landing/doc-to-course";
 import { Reveal } from "@/components/landing/reveal";
 import { UseCases } from "@/components/landing/use-cases";
@@ -35,6 +35,7 @@ const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
 const PROOFS = ["Progression et résultats de chaque salarié", "Liste des personnes à relancer", "Exports pour Excel", "Attestation à votre nom en un clic"];
 
 const FAQ = [
+  { q: "La plateforme porte-t-elle notre marque ?", a: "Oui : vos salariés voient votre nom, votre logo et votre couleur." },
   { q: "Faut-il des compétences techniques ?", a: "Non. Les écrans sont conçus pour des dirigeants, des responsables RH, des formateurs et des managers." },
   { q: "L'IA publie-t-elle des formations toute seule ?", a: "Jamais. Elle prépare un brouillon ; une personne de votre entreprise le relit, le corrige et le publie." },
   { q: "Où vont mes documents ?", a: "Pour les fonctions d'IA, les textes nécessaires sont envoyés à Anthropic (Claude) avec votre propre clé. N'y mettez pas de données personnelles." },
@@ -126,6 +127,15 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="relative bg-gradient-to-b from-slate-950 to-indigo-950 px-6 py-24 text-white">
+          <Reveal className="mx-auto mb-14 max-w-3xl text-center">
+            <h2 className={h2}>Au bureau, à l&apos;atelier, dans la poche.</h2>
+            <p className="mt-4 text-lg text-indigo-200">La même plateforme sur ordinateur, tablette et téléphone, sans rien installer.</p>
+          </Reveal>
+          <DeviceShowcase />
+          <p className="mt-6 text-center text-xs text-indigo-300">Maquettes avec des données fictives.</p>
+        </section>
+
         <section className="bg-amber-50 px-6 py-24">
           <div className="mx-auto max-w-6xl">
           <Reveal>
@@ -170,6 +180,9 @@ export default function Home() {
                 </li>
               ))}
             </ol>
+            <p className="mt-12 text-center text-sm font-medium text-blue-950">
+              Conçue par une professionnelle de la formation : ingénierie pédagogique, financements OPCO, démarche Qualiopi.
+            </p>
           </div>
         </section>
 
@@ -201,19 +214,6 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-
-        <section id="marque" className="scroll-mt-20 bg-gradient-to-br from-teal-100 via-emerald-50 to-sky-100 px-6 py-24">
-          <div className="mx-auto max-w-6xl">
-          <Reveal>
-            <h2 className={h2}>Ce n&apos;est pas notre plateforme. C&apos;est la vôtre.</h2>
-            <p className="mt-4 mb-12 text-lg text-zinc-600">Tapez le nom de votre entreprise et choisissez votre couleur.</p>
-          </Reveal>
-          <BrandPlayground />
-          <p className="mt-12 text-center text-sm text-zinc-600">
-            Conçue par une professionnelle de la formation : ingénierie pédagogique, financements OPCO, démarche Qualiopi.
-          </p>
           </div>
         </section>
 

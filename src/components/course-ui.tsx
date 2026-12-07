@@ -24,12 +24,13 @@ export function StatusBadge({ status }: { status: CourseStatus }) {
 }
 
 const TONES = {
-  brand: "bg-[color-mix(in_srgb,var(--brand)_14%,white)] text-zinc-900",
-  emerald: "bg-emerald-100 text-emerald-800",
-  amber: "bg-amber-100 text-amber-800",
-  violet: "bg-violet-100 text-violet-800",
+  brand: "bg-[linear-gradient(135deg,var(--brand),color-mix(in_srgb,var(--brand)_60%,black))] text-[var(--brand-contrast)]",
+  emerald: "bg-gradient-to-br from-emerald-700 to-teal-700 text-white",
+  amber: "bg-gradient-to-br from-orange-600 to-rose-600 text-white",
+  violet: "bg-gradient-to-br from-violet-600 to-indigo-700 text-white",
 } as const;
 
+/** Indicateur chiffré sur fond de couleur. */
 export function StatCard({
   icon,
   label,
@@ -42,11 +43,11 @@ export function StatCard({
   tone: keyof typeof TONES;
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
-      <span className={`flex h-12 w-12 items-center justify-center rounded-xl ${TONES[tone]}`}>{icon}</span>
+    <div className={`flex items-center gap-4 rounded-2xl p-5 shadow-md ${TONES[tone]}`}>
+      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/20">{icon}</span>
       <div>
-        <p className="text-2xl font-semibold text-zinc-900">{value}</p>
-        <p className="text-sm text-zinc-600">{label}</p>
+        <p className="text-3xl font-semibold leading-none">{value}</p>
+        <p className="mt-1.5 text-sm opacity-90">{label}</p>
       </div>
     </div>
   );

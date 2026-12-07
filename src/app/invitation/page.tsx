@@ -17,7 +17,7 @@ export default function InvitationPage() {
   const [state, action, pending] = useActionState<AcceptState, FormData>(acceptInvitation, { error: null });
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-zinc-50 p-6">
+    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-zinc-950 via-indigo-950 to-violet-900 p-6">
       <form action={action} className="w-full max-w-sm space-y-5 rounded-xl border border-zinc-200 bg-white p-8 shadow-sm">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Choisissez votre mot de passe</h1>

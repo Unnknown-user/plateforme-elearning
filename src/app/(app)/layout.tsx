@@ -24,13 +24,13 @@ async function AppShell({ children }: { children: React.ReactNode }) {
   const brandVars = { "--brand": brand, "--brand-contrast": contrastColor(brand) } as CSSProperties;
 
   return (
-    <div style={brandVars} className="min-h-screen bg-zinc-50 md:grid md:grid-cols-[17rem_1fr]">
+    <div style={brandVars} className="app-surface min-h-screen md:grid md:grid-cols-[17rem_1fr]">
       <AppSidebar
         brand={
         <div className="flex items-center gap-3">
           {organization.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- logo hébergé sur Supabase Storage
-            <img src={organization.logoUrl} alt="" className="h-10 w-10 rounded-lg object-contain" />
+            <img src={organization.logoUrl} alt="" className="h-10 w-10 rounded-lg bg-white object-contain p-1" />
           ) : (
             <span
               aria-hidden
@@ -39,13 +39,13 @@ async function AppShell({ children }: { children: React.ReactNode }) {
               {initials(organization.name)}
             </span>
           )}
-          <span className="font-semibold leading-tight text-zinc-900">{organization.name}</span>
+          <span className="font-semibold leading-tight text-white">{organization.name}</span>
         </div>
         }
       >
         <SidebarNav items={getMenu(user.role)} />
 
-        <div className="mt-auto flex items-center gap-3 border-t border-zinc-200 pt-4">
+        <div className="mt-auto flex items-center gap-3 border-t border-white/15 pt-4">
           <span
             aria-hidden
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--brand)] text-sm font-semibold text-[var(--brand-contrast)]"
@@ -53,14 +53,14 @@ async function AppShell({ children }: { children: React.ReactNode }) {
             {initials(user.fullName)}
           </span>
           <div className="min-w-0 flex-1 text-sm">
-            <p className="truncate font-medium text-zinc-900">{user.fullName}</p>
-            <p className="text-zinc-600">{ROLE_LABELS[user.role]}</p>
+            <p className="truncate font-medium text-white">{user.fullName}</p>
+            <p className="text-zinc-400">{ROLE_LABELS[user.role]}</p>
           </div>
           <form action={signOut}>
             <button
               title="Se déconnecter"
               aria-label="Se déconnecter"
-              className="rounded-lg p-2 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+              className="rounded-lg p-2 text-zinc-300 hover:bg-white/10 hover:text-white"
             >
               <LogOut className="h-5 w-5" aria-hidden />
             </button>

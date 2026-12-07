@@ -16,7 +16,7 @@ const ICONS: Record<MenuIcon, LucideIcon> = {
   settings: Settings,
 };
 
-// Menu latéral. L'élément actif est repéré par la couleur de l'organisme (variable --brand).
+// Menu latéral, sur fond sombre teinté à la couleur de l'organisme. L'élément actif est une pastille blanche.
 export function SidebarNav({ items }: { items: MenuItem[] }) {
   const pathname = usePathname();
 
@@ -30,15 +30,10 @@ export function SidebarNav({ items }: { items: MenuItem[] }) {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`relative flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm transition-colors ${
-              active
-                ? "bg-[color-mix(in_srgb,var(--brand)_12%,white)] font-semibold text-zinc-900"
-                : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+            className={`flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm transition ${
+              active ? "bg-white font-semibold text-zinc-900 shadow-md" : "text-zinc-300 hover:bg-white/10 hover:text-white"
             }`}
           >
-            {active && (
-              <span aria-hidden className="absolute inset-y-2 left-0 w-1 rounded-full bg-[var(--brand)]" />
-            )}
             <Icon className="h-5 w-5 shrink-0" aria-hidden />
             {item.label}
           </Link>

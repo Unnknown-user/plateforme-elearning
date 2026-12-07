@@ -12,7 +12,11 @@ export function AppSidebar({ brand, children }: { brand: ReactNode; children: Re
   const open = openOn === pathname;
 
   return (
-    <aside className="sticky top-0 z-20 flex flex-col gap-4 border-b border-zinc-200 bg-white p-4 md:h-screen md:border-b-0 md:border-r md:p-5">
+    // La couleur de l'organisme, assombrie : le texte blanc reste lisible même avec une couleur claire.
+    <aside
+      style={{ background: "linear-gradient(180deg, color-mix(in srgb, var(--brand) 45%, #09090b), #09090b)" }}
+      className="sticky top-0 z-20 flex flex-col gap-4 p-4 text-white md:h-screen md:p-5"
+    >
       <div className="flex items-center justify-between gap-3">
         {brand}
         <button
@@ -20,7 +24,7 @@ export function AppSidebar({ brand, children }: { brand: ReactNode; children: Re
           onClick={() => setOpenOn(open ? null : pathname)}
           aria-expanded={open}
           aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
-          className="rounded-lg p-2 text-zinc-700 hover:bg-zinc-100 md:hidden"
+          className="rounded-lg p-2 text-white hover:bg-white/10 md:hidden"
         >
           {open ? <X className="h-6 w-6" aria-hidden /> : <Menu className="h-6 w-6" aria-hidden />}
         </button>
