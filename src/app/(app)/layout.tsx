@@ -1,5 +1,6 @@
 import { Suspense, type CSSProperties } from "react";
 import { LogOut } from "lucide-react";
+import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarNav } from "@/components/sidebar-nav";
 import { contrastColor, initials } from "@/lib/branding";
 import { getMenu, ROLE_LABELS } from "@/lib/permissions";
@@ -24,7 +25,8 @@ async function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div style={brandVars} className="min-h-screen bg-zinc-50 md:grid md:grid-cols-[17rem_1fr]">
-      <aside className="flex flex-col gap-4 border-b border-zinc-200 bg-white p-4 md:min-h-screen md:border-b-0 md:border-r md:p-5">
+      <AppSidebar
+        brand={
         <div className="flex items-center gap-3">
           {organization.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- logo hébergé sur Supabase Storage
@@ -39,7 +41,8 @@ async function AppShell({ children }: { children: React.ReactNode }) {
           )}
           <span className="font-semibold leading-tight text-zinc-900">{organization.name}</span>
         </div>
-
+        }
+      >
         <SidebarNav items={getMenu(user.role)} />
 
         <div className="mt-auto flex items-center gap-3 border-t border-zinc-200 pt-4">
@@ -63,7 +66,7 @@ async function AppShell({ children }: { children: React.ReactNode }) {
             </button>
           </form>
         </div>
-      </aside>
+      </AppSidebar>
 
       <main className="mx-auto w-full min-w-0 max-w-5xl p-6 md:p-10">{children}</main>
     </div>

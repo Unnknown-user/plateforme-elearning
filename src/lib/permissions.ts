@@ -32,13 +32,14 @@ export function canAccessOrganization(userOrganizationId: string, targetOrganiza
   return userOrganizationId === targetOrganizationId;
 }
 
-export type MenuIcon = "learner" | "courses" | "learners" | "groups" | "users" | "settings";
+export type MenuIcon = "home" | "learner" | "courses" | "learners" | "groups" | "users" | "settings";
 export type MenuItem = { label: string; href: string; icon: MenuIcon };
 
 /** Menu affiché selon le rôle (libellés visibles en français). */
 export function getMenu(role: Role): MenuItem[] {
   const items: MenuItem[] = [];
   if (role === "learner") items.push({ label: "Mes formations", href: "/learner", icon: "learner" });
+  if (can(role, "learners:view")) items.push({ label: "Accueil", href: "/dashboard", icon: "home" });
   if (can(role, "course:manage")) items.push({ label: "Mes parcours", href: "/courses", icon: "courses" });
   if (can(role, "learners:view")) items.push({ label: "Apprenants et suivi", href: "/learners", icon: "learners" });
   if (can(role, "learners:view")) items.push({ label: "Groupes", href: "/groups", icon: "groups" });
@@ -57,5 +58,5 @@ export const ROLE_LABELS: Record<Role, string> = {
 
 /** Page d'accueil de chaque rôle après connexion. */
 export function homePathFor(role: Role): string {
-  return role === "learner" ? "/learner" : "/courses";
+  return role === "learner" ? "/learner" : "/dashboard";
 }

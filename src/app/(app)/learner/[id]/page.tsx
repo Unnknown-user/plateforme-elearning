@@ -7,7 +7,7 @@ import { QuizCard } from "@/components/quiz-card";
 import { TimeTracker } from "@/components/time-tracker";
 import { formatDuration } from "@/lib/content";
 import { getCourse, signedPdfUrls } from "@/lib/courses";
-import { can, getMenu } from "@/lib/permissions";
+import { can } from "@/lib/permissions";
 import { getMyAttempts, getQuizzesByModule } from "@/lib/quizzes";
 import { requireUser } from "@/lib/session";
 import { formatSeconds } from "@/lib/tracking";
@@ -26,7 +26,7 @@ export default async function LearnerCoursePage({ params }: { params: Promise<{ 
   const quizzes = await getQuizzesByModule(course.modules.map((m) => m.id));
   const attempts = await getMyAttempts(user.id, Object.values(quizzes).map((q) => q.id));
   const objectives = course.objectives.split("\n").filter((line) => line.trim());
-  const backHref = getMenu(user.role)[0]?.href ?? "/dashboard";
+  const backHref = isLearner ? "/learner" : `/courses/${course.id}`;
 
   // Suivi personnel : uniquement pour un apprenant (le formateur est en simple aperçu).
   const tracking = isLearner ? (await loadTracking({ learnerId: user.id, courseId: course.id })).rows[0]?.tracking : undefined;

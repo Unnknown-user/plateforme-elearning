@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, GraduationCap, Settings, UserPlus, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { BookOpen, GraduationCap, House, Settings, UserPlus, Users, UsersRound, type LucideIcon } from "lucide-react";
 import type { MenuIcon, MenuItem } from "@/lib/permissions";
 
 const ICONS: Record<MenuIcon, LucideIcon> = {
+  home: House,
   learner: GraduationCap,
   courses: BookOpen,
   learners: Users,

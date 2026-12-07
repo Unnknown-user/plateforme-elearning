@@ -1,0 +1,57 @@
+// Calculs des écrans d'accueil (logique pure, testée dans dashboard.test.ts).
+import type { CourseTracking } from "@/lib/tracking";
+
+type Row = { learner: { id: string }; course: { id: string; title: string }; tracking: CourseTracking };
+
+/** Sans activité depuis ce nombre de jours, une inscription non terminée est « à relancer ». */
+export const INACTIVE_AFTER_DAYS = 14;
+
+export function completionRate(rows: readonly Row[]): number {
+  if (rows.length === 0) return 0;
+  return Math.round((rows.filter((r) => r.tracking.status === "completed").length * 100) / rows.length);
+}
+
+/** Inscriptions jamais commencées, puis les plus anciennement inactives. */
+export function toRemind<T extends Row>(rows: readonly T[], now: Date): T[] {
+  const limit = now.getTime() - INACTIVE_AFTER_DAYS * 86_400_000;
+  const time = (r: Row) => (r.tracking.lastActivityAt ? Date.parse(r.tracking.lastActivityAt) : 0);
+  return rows
+    .filter((r) => r.tracking.status === "not_started" || (r.tracking.status === "in_progress" && time(r) < limit))
+    .sort((a, b) => time(a) - time(b));
+}
+
+export type CourseStat = { id: string; title: string; enrolled: number; completed: number; rate: number };
+
+/** Une ligne par parcours, les plus suivis en premier. */
+export function courseStats(rows: readonly Row[]): CourseStat[] {
+  const byCourse = new Map<string, Row[]>();
+  for (const row of rows) byCourse.set(row.course.id, [...(byCourse.get(row.course.id) ?? []), row]);
+  return [...byCourse.values()]
+    .map((list) => ({
+      id: list[0]!.course.id,
+      title: list[0]!.course.title,
+      enrolled: list.length,
+      completed: list.filter((r) => r.tracking.status === "completed").length,
+      rate: completionRate(list),
+    }))
+    .sort((a, b) => b.enrolled - a.enrolled || a.title.localeCompare(b.title, "fr"));
+}
+
+/** La formation à proposer à l'apprenant : la dernière entamée, sinon la première à commencer. */
+export function nextCourse<T extends Row>(rows: readonly T[]): T | null {
+  const started = rows
+    .filter((r) => r.tracking.status === "in_progress")
+    .sort((a, b) => Date.parse(b.tracking.lastActivityAt ?? "") - Date.parse(a.tracking.lastActivityAt ?? ""));
+  return started[0] ?? rows.find((r) => r.tracking.status === "not_started") ?? null;
+}
+
+export type SetupStep = { label: string; href: string; done: boolean };
+
+export function setupSteps(input: { branded: boolean; courses: number; learners: number; enrollments: number }): SetupStep[] {
+  return [
+    { label: "Mettez la plateforme à vos couleurs", href: "/settings", done: input.branded },
+    { label: "Publiez votre premier parcours", href: "/courses", done: input.courses > 0 },
+    { label: "Invitez vos apprenants", href: "/users", done: input.learners > 0 },
+    { label: "Inscrivez-les à un parcours", href: "/courses", done: input.enrollments > 0 },
+  ];
+}

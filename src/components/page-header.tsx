@@ -11,7 +11,7 @@ export function PageHeader({ title, description }: { title: string; description?
 
 /** Carte blanche arrondie, élément de base des écrans. */
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-xl border border-zinc-200 bg-white p-6 shadow-sm ${className}`}>{children}</div>;
+  return <div className={`rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-sm ${className}`}>{children}</div>;
 }
 
 /** Message affiché sur les écrans pas encore construits. */
