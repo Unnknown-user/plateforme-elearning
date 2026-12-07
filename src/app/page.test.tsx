@@ -5,7 +5,7 @@ import Home from "./page";
 describe("Page d'accueil publique", () => {
   it("présente la promesse principale", () => {
     render(<Home />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Votre plateforme de formation, à votre image.");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Le service formation que votre PME n'a pas.");
   });
 
   it("propose d'accéder à l'espace de connexion", () => {
