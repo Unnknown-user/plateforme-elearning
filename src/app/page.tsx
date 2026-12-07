@@ -78,7 +78,9 @@ export default function Home() {
               La formation avec l&apos;IA, pour les PME et ETI
             </p>
             <h1 className="fade-up mx-auto mt-6 max-w-4xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-7xl">
-              Le service formation <span className="bg-gradient-to-r from-sky-300 to-violet-300 bg-clip-text text-transparent">que votre PME n&apos;a pas.</span>
+              Le service formation <span className="bg-gradient-to-r from-sky-300 to-violet-300 bg-clip-text text-transparent">que votre entreprise n&apos;a pas </span>
+              <span className="text-violet-300 underline decoration-sky-300 decoration-[5px] underline-offset-[10px]">encore</span>
+              <span className="text-violet-300">.</span>
             </h1>
             <p className="fade-up mx-auto mt-6 max-w-2xl text-lg text-zinc-300 sm:text-xl">
               Déposez vos procédures : l&apos;IA prépare la formation, vous validez. Vos équipes apprennent, vous gardez la preuve.

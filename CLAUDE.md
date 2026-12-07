@@ -115,7 +115,7 @@ Ajout validé : une **page d'accueil publique légère** (option A, dernière é
 | 2026-12-07 | L'offre inclut l'accompagnement du client à la création de son compte API (`docs/accompagnement-api.md`) ; le client saisit lui-même sa clé | Décision de Mélissa ; la clé ne transite par personne d'autre |
 | 2026-12-07 | Assistant ouvert à tous les salariés ; questions et réponses non enregistrées ; réponses limitées aux documents fournis, avec sources ; 20 questions par heure et par personne | Choix de Mélissa ; limiter les données personnelles et la facture du client |
 | 2026-12-07 | Assistant : documents découpés en passages, recherche plein texte en français dans la base (mots et synonymes proposés par l'IA), seuls les passages trouvés sont envoyés ; PDF lus avec `unpdf`, fichiers non conservés | Tout relire à chaque question coûtait trop cher au client |
-| 2026-12-07 | Site réécrit autour du message « Le service formation que votre PME n'a pas » ; visuels = scènes animées du produit (exemples signalés fictifs), pas de photos de banque d'images ; les fonctions d'IA annoncées sont à essayer avant de montrer le site | Demande d'un site plus percutant |
+| 2026-12-07 | Site réécrit autour du message « Le service formation que votre entreprise n'a pas encore » (formulation de Mélissa) ; visuels = scènes animées du produit (exemples signalés fictifs), pas de photos de banque d'images ; les fonctions d'IA annoncées sont à essayer avant de montrer le site | Demande d'un site plus percutant |
 | 2026-10-09 | `@types/node` en v24 | Aligné sur Node 24 ; évite un conflit de dépendances avec Vitest |
 
 ## Plus tard (hors périmètre)
