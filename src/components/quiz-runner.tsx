@@ -72,7 +72,13 @@ export function QuizRunner({
             Tentative {result.attempts_used}
             {result.attempts_max ? ` sur ${result.attempts_max}` : ""}
           </p>
-          {remaining > 0 && result.score_percent < 100 && (
+          {result.restarted && (
+            <p role="alert" className="mt-4 text-sm font-semibold">
+              Vous avez utilisé toutes vos tentatives : reprenez le parcours depuis le début. Les contenus sont à nouveau à
+              marquer comme terminés.
+            </p>
+          )}
+          {!result.restarted && remaining > 0 && result.score_percent < 100 && (
             <button
               type="button"
               onClick={() => {

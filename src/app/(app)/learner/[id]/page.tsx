@@ -8,7 +8,7 @@ import { TimeTracker } from "@/components/time-tracker";
 import { formatDuration } from "@/lib/content";
 import { getCourse, signedPdfUrls } from "@/lib/courses";
 import { can } from "@/lib/permissions";
-import { getMyAttempts, getQuizzesByModule } from "@/lib/quizzes";
+import { getMyAttempts, getMyLastRestart, getQuizzesByModule } from "@/lib/quizzes";
 import { requireUser } from "@/lib/session";
 import { formatSeconds } from "@/lib/tracking";
 import { getMyCompletedContentIds, loadTracking } from "@/lib/tracking-data";
@@ -33,6 +33,9 @@ export default async function LearnerCoursePage({ params }: { params: Promise<{ 
   const done = isLearner
     ? await getMyCompletedContentIds(user.id, course.modules.flatMap((m) => m.contents.map((c) => c.id)))
     : new Set<string>();
+  // Les quiz ne s'ouvrent qu'une fois tous les contenus terminés (la base le vérifie aussi).
+  const locked = isLearner && course.modules.some((m) => m.contents.some((c) => !done.has(c.id)));
+  const restartedAt = isLearner ? await getMyLastRestart(user.id, course.id) : null;
 
   return (
     <>
@@ -75,6 +78,13 @@ export default async function LearnerCoursePage({ params }: { params: Promise<{ 
           </div>
           <ProgressBar percent={tracking.percent} status={tracking.status} />
         </Card>
+      )}
+
+      {restartedAt && locked && (
+        <p role="alert" className="mb-8 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm font-medium text-amber-900">
+          Vous avez utilisé toutes vos tentatives à un quiz : reprenez le parcours depuis le début et marquez à nouveau
+          chaque contenu comme terminé.
+        </p>
       )}
 
       {(course.description || objectives.length > 0) && (
@@ -134,6 +144,8 @@ export default async function LearnerCoursePage({ params }: { params: Promise<{ 
                   href={`/learner/${course.id}/quiz/${quizzes[module.id]!.id}`}
                   quiz={quizzes[module.id]!}
                   attempts={attempts.filter((a) => a.quiz_id === quizzes[module.id]!.id)}
+                  restartedAt={restartedAt}
+                  locked={locked}
                 />
               )}
             </div>

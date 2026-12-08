@@ -126,6 +126,7 @@ Ajout validé : une **page d'accueil publique légère** (option A, dernière é
 | 2026-12-08 | Notifications sur la plateforme (nouveau parcours, attestation disponible) en haut de « Mes formations », déduites du suivi, sans table ni lecture/non-lu. Notifications par e-mail (nouveau parcours, documents de fin de formation) à réaliser **après la mise en ligne** (étape 16) | Demande de Mélissa ; l'e-mail demande un service d'envoi, une adresse expéditrice et un site en ligne |
 | 2026-12-08 | Quiz réussi à 100 % : plus de nouvelle tentative proposée (règle d'écran, la base ne la refuse pas) ; en dessous de 100 %, les tentatives restantes restent disponibles | Demande de Mélissa |
 | 2026-12-08 | Comptes désactivés masqués dans le suivi (case pour les afficher) et exclus de l'accueil | Demande de Mélissa : une personne retirée ne doit plus encombrer la liste |
+| 2026-12-08 | Quiz accessibles seulement quand tous les contenus du parcours sont terminés ; tentatives épuisées sans réussite = parcours à reprendre (contenus décochés et archivés, tentatives conservées, quiz réussis acquis). Migration 0014 | Demande de Mélissa |
 | 2026-10-09 | `@types/node` en v24 | Aligné sur Node 24 ; évite un conflit de dépendances avec Vitest |
 
 ## Plus tard (hors périmètre)

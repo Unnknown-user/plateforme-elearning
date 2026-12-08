@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { submitErrorMessage, validateQuestion, validateQuizSettings } from "./quiz";
+import { attemptsSince, submitErrorMessage, validateQuestion, validateQuizSettings } from "./quiz";
+
+describe("tentatives après une reprise du parcours", () => {
+  const attempts = [{ created_at: "2026-12-01T10:00:00Z" }, { created_at: "2026-12-05T10:00:00Z" }];
+
+  it("compte toutes les tentatives sans reprise, puis seulement les suivantes", () => {
+    expect(attemptsSince(attempts, null)).toHaveLength(2);
+    expect(attemptsSince(attempts, "2026-12-01T10:00:00Z")).toEqual([attempts[1]]);
+    expect(attemptsSince(attempts, "2026-12-06T10:00:00Z")).toEqual([]);
+  });
+});
 
 describe("réglages du quiz", () => {
   const base = { title: " Quiz 1 ", threshold: "70", attempts: "3", showCorrection: true };
@@ -79,6 +89,7 @@ describe("validation d'une question", () => {
 describe("messages d'erreur de soumission", () => {
   it("traduit les codes de la base", () => {
     expect(submitErrorMessage("attempts_exhausted")).toContain("tentatives");
+    expect(submitErrorMessage("contents_not_done")).toContain("terminés");
     expect(submitErrorMessage("quiz_not_found")).toContain("pas disponible");
     expect(submitErrorMessage("quelque chose d'inattendu")).toContain("Réessayez");
   });

@@ -40,6 +40,8 @@ export type QuizResult = {
   passed: boolean;
   attempts_used: number;
   attempts_max: number | null;
+  /** Vrai quand cette tentative impose de reprendre le parcours depuis le début. */
+  restarted?: boolean;
   review: { question_id: string; correct: boolean; correct_choice_ids: string[]; explanation: string }[] | null;
 };
 
@@ -82,6 +84,20 @@ export async function getQuiz(quizId: string): Promise<QuizRow | null> {
   const supabase = await createClient();
   const { data } = await supabase.from("quizzes").select(SELECT).eq("id", quizId).maybeSingle<RawQuiz>();
   return data ? normalize(data) : null;
+}
+
+/** Date de la dernière reprise du parcours par cette personne, ou null. */
+export async function getMyLastRestart(learnerId: string, courseId: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("course_restarts")
+    .select("restarted_at")
+    .eq("learner_id", learnerId)
+    .eq("course_id", courseId)
+    .order("restarted_at", { ascending: false })
+    .limit(1)
+    .returns<{ restarted_at: string }[]>();
+  return data?.[0]?.restarted_at ?? null;
 }
 
 /** Tentatives de la personne connectée, de la plus récente à la plus ancienne. */

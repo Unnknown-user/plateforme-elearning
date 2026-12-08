@@ -4,9 +4,12 @@ import { ArrowLeft, CheckCircle2, Circle } from "lucide-react";
 import { Card } from "@/components/page-header";
 import { QuizRunner } from "@/components/quiz-runner";
 import { TimeTracker } from "@/components/time-tracker";
+import { getCourse } from "@/lib/courses";
 import { can } from "@/lib/permissions";
-import { getMyAttempts, getQuiz } from "@/lib/quizzes";
+import { attemptsSince } from "@/lib/quiz";
+import { getMyAttempts, getMyLastRestart, getQuiz, getQuizzesByModule } from "@/lib/quizzes";
 import { requireUser } from "@/lib/session";
+import { getMyCompletedContentIds } from "@/lib/tracking-data";
 
 export default async function QuizPage({ params }: { params: Promise<{ id: string; quizId: string }> }) {
   const user = await requireUser();
@@ -48,8 +51,18 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
     );
   }
 
+  // Le quiz doit appartenir au parcours de l'adresse : c'est lui qui conditionne l'accès.
+  const course = await getCourse(courseId);
+  if (!course) notFound();
+  const courseQuizzes = Object.values(await getQuizzesByModule(course.modules.map((m) => m.id)));
+  if (!courseQuizzes.some((q) => q.id === quiz.id)) notFound();
+  const contentIds = course.modules.flatMap((m) => m.contents.map((c) => c.id));
+  const done = await getMyCompletedContentIds(user.id, contentIds);
+  const locked = contentIds.some((contentId) => !done.has(contentId));
+
   const attempts = await getMyAttempts(user.id, [quiz.id]);
-  const exhausted = quiz.max_attempts !== null && attempts.length >= quiz.max_attempts;
+  const used = attemptsSince(attempts, await getMyLastRestart(user.id, courseId)).length;
+  const exhausted = quiz.max_attempts !== null && used >= quiz.max_attempts;
   const best = attempts.reduce<number | null>((max, a) => (max === null || a.score_percent > max ? a.score_percent : max), null);
 
   return (
@@ -77,12 +90,17 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
               choices: q.choices.map((c) => ({ id: c.id, label: c.label })),
             })),
           }}
-          attemptsUsed={attempts.length}
+          attemptsUsed={used}
           attemptsMax={quiz.max_attempts}
           closed={
             best === 100
               ? { title: "Quiz réussi à 100 %, bravo !", detail: "Aucune nouvelle tentative n'est nécessaire." }
-              : exhausted
+              : locked
+                ? {
+                    title: "Ce quiz n'est pas encore accessible.",
+                    detail: "Marquez d'abord tous les contenus du parcours comme terminés.",
+                  }
+                : exhausted
                 ? {
                     title: "Vous avez utilisé toutes vos tentatives.",
                     detail: `Meilleur score : ${best} % · ${attempts.some((a) => a.passed) ? "quiz réussi" : "quiz non réussi"}`,

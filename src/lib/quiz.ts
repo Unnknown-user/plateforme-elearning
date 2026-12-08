@@ -112,9 +112,16 @@ export function validateQuestion(raw: {
   return { ok: true, value: { type: raw.type, prompt, explanation, choices } };
 }
 
+/** Tentatives qui comptent : celles faites depuis la dernière reprise du parcours (toutes s'il n'y en a pas). */
+export function attemptsSince<T extends { created_at: string }>(attempts: readonly T[], restartedAt: string | null): T[] {
+  if (!restartedAt) return [...attempts];
+  return attempts.filter((a) => Date.parse(a.created_at) > Date.parse(restartedAt));
+}
+
 /** Traduit les erreurs de la base en messages lisibles. */
 export function submitErrorMessage(code: string): string {
   if (code.includes("attempts_exhausted")) return "Vous avez utilisé toutes vos tentatives pour ce quiz.";
+  if (code.includes("contents_not_done")) return "Marquez d'abord tous les contenus du parcours comme terminés.";
   if (code.includes("quiz_not_found")) return "Ce quiz n'est pas disponible.";
   if (code.includes("not_allowed")) return "Seuls les apprenants peuvent passer un quiz.";
   if (code.includes("empty_quiz")) return "Ce quiz ne contient pas encore de question.";
