@@ -5,6 +5,7 @@ import { ProgressBar, StatCard, TrackingBadge } from "@/components/course-ui";
 import { Card, PageHeader } from "@/components/page-header";
 import { DEFAULT_PRIMARY_COLOR, initials } from "@/lib/branding";
 import { completionRate, courseStats, INACTIVE_AFTER_DAYS, setupSteps, toRemind } from "@/lib/dashboard";
+import { deactivatedIds } from "@/lib/deactivated";
 import { formatFamilyFirst } from "@/lib/learner-search";
 import { can } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
@@ -18,7 +19,12 @@ export default async function DashboardPage() {
   const user = await requireUser();
   if (!can(user.role, "learners:view")) redirect("/learner");
 
-  const { rows, courses, learners } = await loadTracking();
+  const tracking = await loadTracking();
+  const { courses } = tracking;
+  // Un compte désactivé n'est plus à relancer ni à compter.
+  const inactive = await deactivatedIds(tracking.learners.map((l) => l.id));
+  const rows = tracking.rows.filter((r) => !inactive.has(r.learner.id));
+  const learners = tracking.learners.filter((l) => !inactive.has(l.id));
   const reminders = toRemind(rows, new Date());
   const stats = courseStats(rows);
   const isAdmin = can(user.role, "organization:manage");

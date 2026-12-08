@@ -63,13 +63,6 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
 
       {quiz.questions.length === 0 ? (
         <Card className="text-zinc-600">Ce quiz ne contient pas encore de question.</Card>
-      ) : exhausted ? (
-        <Card className="text-center">
-          <p className="text-lg font-semibold text-zinc-900">Vous avez utilisé toutes vos tentatives.</p>
-          <p className="mt-2 text-zinc-600">
-            Meilleur score : {best} % · {attempts.some((a) => a.passed) ? "quiz réussi" : "quiz non réussi"}
-          </p>
-        </Card>
       ) : (
         <QuizRunner
           quiz={{
@@ -86,6 +79,16 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
           }}
           attemptsUsed={attempts.length}
           attemptsMax={quiz.max_attempts}
+          closed={
+            best === 100
+              ? { title: "Quiz réussi à 100 %, bravo !", detail: "Aucune nouvelle tentative n'est nécessaire." }
+              : exhausted
+                ? {
+                    title: "Vous avez utilisé toutes vos tentatives.",
+                    detail: `Meilleur score : ${best} % · ${attempts.some((a) => a.passed) ? "quiz réussi" : "quiz non réussi"}`,
+                  }
+                : null
+          }
         />
       )}
     </>

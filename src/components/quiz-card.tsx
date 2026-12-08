@@ -7,7 +7,7 @@ export function QuizCard({ href, quiz, attempts }: { href: string; quiz: QuizRow
   const best = attempts.reduce<number | null>((max, a) => (max === null || a.score_percent > max ? a.score_percent : max), null);
   const passed = attempts.some((a) => a.passed);
   const exhausted = quiz.max_attempts !== null && attempts.length >= quiz.max_attempts;
-  const label = attempts.length === 0 ? "Commencer le quiz" : exhausted ? "Voir le quiz" : "Refaire le quiz";
+  const label = attempts.length === 0 ? "Commencer le quiz" : exhausted || best === 100 ? "Voir le quiz" : "Refaire le quiz";
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-violet-200 bg-violet-50 p-5">

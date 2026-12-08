@@ -17,10 +17,13 @@ export function QuizRunner({
   quiz,
   attemptsUsed,
   attemptsMax,
+  closed,
 }: {
   quiz: RunnerQuiz;
   attemptsUsed: number;
   attemptsMax: number | null;
+  /** Renseigné quand le quiz ne peut plus être repassé (100 % obtenu ou tentatives épuisées). */
+  closed: { title: string; detail: string } | null;
 }) {
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [round, setRound] = useState(0);
@@ -37,6 +40,16 @@ export function QuizRunner({
 
   const result = state.result && state.result !== dismissed ? state.result : null;
   const remaining = result ? (result.attempts_max === null ? Infinity : result.attempts_max - result.attempts_used) : 0;
+
+  // Le résultat qui vient d'être obtenu reste affiché, même si le quiz est désormais fermé.
+  if (!result && closed) {
+    return (
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6 text-center shadow-sm">
+        <p className="text-lg font-semibold text-zinc-900">{closed.title}</p>
+        <p className="mt-2 text-zinc-600">{closed.detail}</p>
+      </div>
+    );
+  }
 
   if (result) {
     return (
@@ -59,7 +72,7 @@ export function QuizRunner({
             Tentative {result.attempts_used}
             {result.attempts_max ? ` sur ${result.attempts_max}` : ""}
           </p>
-          {remaining > 0 && (
+          {remaining > 0 && result.score_percent < 100 && (
             <button
               type="button"
               onClick={() => {

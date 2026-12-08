@@ -124,6 +124,8 @@ Ajout validé : une **page d'accueil publique légère** (option A, dernière é
 | 2026-12-08 | Parcours publiés attribuables dès la création du lien d'invitation (apprenants seulement, avec les droits de l'administrateur) ; le suivi liste aussi les apprenants sans parcours | Demande de Mélissa : une personne invitée sans parcours était introuvable dans le suivi |
 | 2026-12-08 | Retrait d'un utilisateur = désactivation (blocage Supabase), réactivable ; jamais pour un administrateur ni soi-même. Bouton « + » du suivi pour ajouter des parcours à un apprenant | Choix de Mélissa : conserver les preuves de formation |
 | 2026-12-08 | Notifications sur la plateforme (nouveau parcours, attestation disponible) en haut de « Mes formations », déduites du suivi, sans table ni lecture/non-lu. Notifications par e-mail (nouveau parcours, documents de fin de formation) à réaliser **après la mise en ligne** (étape 16) | Demande de Mélissa ; l'e-mail demande un service d'envoi, une adresse expéditrice et un site en ligne |
+| 2026-12-08 | Quiz réussi à 100 % : plus de nouvelle tentative proposée (règle d'écran, la base ne la refuse pas) ; en dessous de 100 %, les tentatives restantes restent disponibles | Demande de Mélissa |
+| 2026-12-08 | Comptes désactivés masqués dans le suivi (case pour les afficher) et exclus de l'accueil | Demande de Mélissa : une personne retirée ne doit plus encombrer la liste |
 | 2026-10-09 | `@types/node` en v24 | Aligné sur Node 24 ; évite un conflit de dépendances avec Vitest |
 
 ## Plus tard (hors périmètre)
@@ -137,7 +139,7 @@ Classée par priorité. Marqueur : ⚠️ À REVOIR AVANT MISE EN VENTE. À trai
 
 ### Priorité 1 — Obligatoire avant tout pilote avec de vrais apprenants
 1. ⚠️ **RGPD** : registre des traitements, information des personnes, droit d'accès / effacement (y compris tentatives de quiz et traces), durée de conservation, contrats de sous-traitance (Supabase, Vercel), politique de confidentialité, mentions légales du site.
-2. ⚠️ **Sécurité** : audit de l'isolation entre organismes (règles RLS et fonctions SQL `submit_quiz_attempt`, `mark_content_done`, `track_course_time`), politique de mots de passe, double authentification, « mot de passe oublié », envoi automatique des invitations par e-mail (aujourd'hui : lien copié à la main), suppression définitive d'un compte (la désactivation existe, mais la base accepte encore le jeton d'une personne désactivée jusqu'à son expiration, et le suivi ne la distingue pas), audit des usages de la clé « secret », limitation des tentatives de connexion, sauvegardes, journal d'accès.
+2. ⚠️ **Sécurité** : audit de l'isolation entre organismes (règles RLS et fonctions SQL `submit_quiz_attempt`, `mark_content_done`, `track_course_time`), politique de mots de passe, double authentification, « mot de passe oublié », envoi automatique des invitations par e-mail (aujourd'hui : lien copié à la main), suppression définitive d'un compte (la désactivation existe, mais la base accepte encore le jeton d'une personne désactivée jusqu'à son expiration ; elle reste proposée dans les listes d'inscription et les groupes ; les exports CSV la conservent sans mention), audit des usages de la clé « secret », limitation des tentatives de connexion, sauvegardes, journal d'accès.
 3. ⚠️ **Comptes de démo** : mot de passe unique et simple, tables d'authentification alimentées par SQL direct : à supprimer avant toute mise en production.
 
 ### Priorité 2 — Avant la mise en vente

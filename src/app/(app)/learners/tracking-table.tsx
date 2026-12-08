@@ -12,6 +12,7 @@ const AVATAR_COLORS = ["#7c3aed", "#059669", "#d97706", "#db2777", "#0891b2", "#
 
 export type PersonTracking = {
   id: string;
+  deactivated: boolean;
   fullName: string;
   lastName: string | null;
   displayName: string;
@@ -40,7 +41,12 @@ export function TrackingTable({ people, courses }: { people: PersonTracking[]; c
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState<string | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
-  const shown = filterLearners(people, query);
+  const [showDeactivated, setShowDeactivated] = useState(false);
+  const deactivatedCount = people.filter((p) => p.deactivated).length;
+  const shown = filterLearners(
+    people.filter((p) => showDeactivated || !p.deactivated),
+    query,
+  );
 
   const toggle = (id: string) =>
     setOpen((current) => {
@@ -66,6 +72,12 @@ export function TrackingTable({ people, courses }: { people: PersonTracking[]; c
         <p aria-live="polite" className="text-sm text-zinc-600">
           {plural(shown.length, "personne")}
         </p>
+        {deactivatedCount > 0 && (
+          <label className="flex items-center gap-2 text-sm text-zinc-700">
+            <input type="checkbox" checked={showDeactivated} onChange={(e) => setShowDeactivated(e.target.checked)} className="h-4 w-4 accent-[var(--brand)]" />
+            Afficher les comptes désactivés ({deactivatedCount})
+          </label>
+        )}
       </div>
 
       <ul className="space-y-2">
@@ -88,7 +100,10 @@ export function TrackingTable({ people, courses }: { people: PersonTracking[]; c
                   {initials(person.fullName)}
                 </span>
                 <span className="min-w-40 flex-1">
-                  <span className="block font-semibold text-zinc-900">{person.displayName}</span>
+                  <span className="block font-semibold text-zinc-900">
+                    {person.displayName}
+                    {person.deactivated && <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">Désactivé</span>}
+                  </span>
                   <span className="block text-xs text-zinc-600">
                     {person.courses.length === 0
                       ? "Aucun parcours publié attribué"
@@ -103,16 +118,18 @@ export function TrackingTable({ people, courses }: { people: PersonTracking[]; c
                 </span>
                 <ChevronDown className={`h-5 w-5 shrink-0 text-zinc-500 transition ${expanded ? "rotate-180" : ""}`} aria-hidden />
               </button>
-              <button
-                type="button"
-                onClick={() => setAdding(adding === person.id ? null : person.id)}
-                aria-expanded={adding === person.id}
-                aria-label={`Ajouter un parcours à ${person.displayName}`}
-                title="Ajouter un parcours"
-                className="mr-4 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand)] text-[var(--brand-contrast)] hover:opacity-90"
-              >
-                <Plus className="h-5 w-5" aria-hidden />
-              </button>
+              {!person.deactivated && (
+                <button
+                  type="button"
+                  onClick={() => setAdding(adding === person.id ? null : person.id)}
+                  aria-expanded={adding === person.id}
+                  aria-label={`Ajouter un parcours à ${person.displayName}`}
+                  title="Ajouter un parcours"
+                  className="mr-4 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand)] text-[var(--brand-contrast)] hover:opacity-90"
+                >
+                  <Plus className="h-5 w-5" aria-hidden />
+                </button>
+              )}
               </div>
 
               {adding === person.id &&
@@ -193,7 +210,7 @@ export function TrackingTable({ people, courses }: { people: PersonTracking[]; c
             </li>
           );
         })}
-        {shown.length === 0 && <li className="rounded-2xl border border-zinc-200 bg-white p-6 text-center text-sm text-zinc-600">Personne ne correspond à « {query} ».</li>}
+        {shown.length === 0 && <li className="rounded-2xl border border-zinc-200 bg-white p-6 text-center text-sm text-zinc-600">{query ? `Personne ne correspond à « ${query} ».` : "Aucun compte actif."}</li>}
       </ul>
     </div>
   );

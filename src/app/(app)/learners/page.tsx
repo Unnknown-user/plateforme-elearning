@@ -2,6 +2,7 @@ import { Award, BarChart3, CheckCircle2, ClipboardList, Download, Users } from "
 import { StatCard } from "@/components/course-ui";
 import { Card, PageHeader } from "@/components/page-header";
 import { groupByLearner } from "@/lib/dashboard";
+import { deactivatedIds } from "@/lib/deactivated";
 import { formatFamilyFirst } from "@/lib/learner-search";
 import { formatDateFr, formatSeconds } from "@/lib/tracking";
 import { loadTracking } from "@/lib/tracking-data";
@@ -13,9 +14,13 @@ export default async function LearnersPage() {
   // La base ne renvoie que les apprenants et les traces de l'organisme de la personne connectée.
   const { rows, learners, courses } = await loadTracking();
 
-  const completed = rows.filter((r) => r.tracking.status === "completed").length;
-  const inProgress = rows.filter((r) => r.tracking.status === "in_progress").length;
-  const totalSeconds = rows.reduce((sum, r) => sum + r.tracking.timeSeconds, 0);
+  // Les compteurs ne portent que sur les comptes actifs ; les preuves des autres restent consultables
+  // dans le tableau (case à cocher) et dans les exports.
+  const inactive = await deactivatedIds(learners.map((l) => l.id));
+  const activeRows = rows.filter((r) => !inactive.has(r.learner.id));
+  const completed = activeRows.filter((r) => r.tracking.status === "completed").length;
+  const inProgress = activeRows.filter((r) => r.tracking.status === "in_progress").length;
+  const totalSeconds = activeRows.reduce((sum, r) => sum + r.tracking.timeSeconds, 0);
 
   // Textes préparés côté serveur : le tableau n'a plus qu'à les afficher, filtrer et déplier.
   // On part de la liste des apprenants : une personne sans parcours doit rester visible.
@@ -24,6 +29,7 @@ export default async function LearnersPage() {
     const group = groups.get(learner.id);
     return {
       id: learner.id,
+      deactivated: inactive.has(learner.id),
       fullName: learner.fullName,
       lastName: learner.lastName,
       displayName: formatFamilyFirst(learner.fullName, learner.lastName),
@@ -67,7 +73,7 @@ export default async function LearnersPage() {
       </div>
 
       <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard tone="brand" icon={<Users className="h-6 w-6" aria-hidden />} label="Apprenants" value={learners.length} />
+        <StatCard tone="brand" icon={<Users className="h-6 w-6" aria-hidden />} label="Apprenants" value={learners.length - inactive.size} />
         <StatCard tone="emerald" icon={<CheckCircle2 className="h-6 w-6" aria-hidden />} label="Parcours terminés" value={completed} />
         <StatCard tone="amber" icon={<BarChart3 className="h-6 w-6" aria-hidden />} label="Parcours en cours" value={inProgress} />
         <StatCard tone="violet" icon={<Award className="h-6 w-6" aria-hidden />} label="Temps total passé" value={formatSeconds(totalSeconds)} />
