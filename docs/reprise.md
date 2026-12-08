@@ -4,6 +4,7 @@
 
 ## Où on en est (7 décembre 2026)
 - Prototype, suivi regroupé par personne et fonctions IA terminés ; IA essayée avec une vraie clé.
+- Installé sur le PC Windows : application lancée et connexion administrateur réussie. Lancement : voir README, section 7 (« Particularités rencontrées sous Windows »). Pas encore vérifié sur ce PC : les fonctions IA et `npm run test:isolation`.
 - **En attente de Mélissa :** décision sur les offres (`docs/offres-a-decider.docx`). Ne rien mettre sur le site avant sa réponse.
 - À faire plus tard : analyser ensemble le parcours « test PDF vers formation » (vérifier la question 3 du quiz : le PDF donne un délai d'échange, pas de remboursement).
 - Aussi en attente : 10 à 15 vraies questions RH de test, adresse e-mail de contact du site, validation des mentions de l'attestation, des colonnes d'export et des règles de complétion et de notation.

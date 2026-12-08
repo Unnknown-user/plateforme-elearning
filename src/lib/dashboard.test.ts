@@ -43,6 +43,13 @@ describe("tableau de bord", () => {
     expect(nextCourse([rows[0]!])).toBeNull();
   });
 
+  it("signale à l'apprenant les parcours non commencés et les attestations disponibles", async () => {
+    const { learnerNotices } = await import("./dashboard");
+    const { newCourses, documents } = learnerNotices(rows);
+    expect(newCourses.map((r) => r.learner.id)).toEqual(["c"]);
+    expect(documents.map((r) => r.learner.id)).toEqual(["a"]);
+  });
+
   it("coche les étapes de démarrage réalisées", () => {
     expect(setupSteps({ branded: false, courses: 2, learners: 1, enrollments: 0 }).map((s) => s.done)).toEqual([false, true, true, false]);
   });

@@ -5,10 +5,13 @@ import { isRole, ROLE_LABELS } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
 import { createAdminClient, hasAdminKey } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { ConfirmButton } from "@/components/confirm-button";
+import { canChangeAccess, isDeactivated } from "@/lib/users-rules";
+import { setUserAccess } from "./actions";
 import { InviteForm, RenewLinkForm } from "./user-forms";
 
 export default async function UsersPage() {
-  await requireUser("organization:manage");
+  const currentUser = await requireUser("organization:manage");
   const supabase = await createClient();
   // La base ne renvoie que les membres de l'organisme de la personne connectée.
   const { data } = await supabase
@@ -17,15 +20,29 @@ export default async function UsersPage() {
     .returns<{ id: string; full_name: string; last_name: string | null; role: string }[]>();
   const members = sortByFamilyName((data ?? []).map((p) => ({ id: p.id, fullName: p.full_name, lastName: p.last_name, role: p.role })));
 
+  // Parcours proposés à l'invitation : un apprenant ne voit que les parcours publiés.
+  const { data: courses } = await supabase
+    .from("courses")
+    .select("id, title")
+    .eq("status", "published")
+    .order("title")
+    .returns<{ id: string; title: string }[]>();
+
   // E-mails et dernière connexion : uniquement pour les membres listés ci-dessus.
   const ready = hasAdminKey();
-  const accounts = new Map<string, { email: string; signedIn: boolean }>();
+  const accounts = new Map<string, { email: string; signedIn: boolean; deactivated: boolean }>();
   if (ready) {
     const service = createAdminClient();
     await Promise.all(
       members.map(async (m) => {
         const { data: account } = await service.auth.admin.getUserById(m.id);
-        if (account.user) accounts.set(m.id, { email: account.user.email ?? "", signedIn: Boolean(account.user.last_sign_in_at) });
+        if (account.user) {
+          accounts.set(m.id, {
+            email: account.user.email ?? "",
+            signedIn: Boolean(account.user.last_sign_in_at),
+            deactivated: isDeactivated(account.user),
+          });
+        }
       }),
     );
   }
@@ -35,7 +52,7 @@ export default async function UsersPage() {
       <PageHeader title="Utilisateurs" description="Invitez vos formateurs et vos apprenants." />
       <Card className="mb-8">
         {ready ? (
-          <InviteForm />
+          <InviteForm courses={courses ?? []} />
         ) : (
           <p className="text-sm text-zinc-700">
             Pour inviter des personnes, ajoutez la variable <code>SUPABASE_SECRET_KEY</code> dans le fichier <code>.env.local</code>{" "}
@@ -59,10 +76,32 @@ export default async function UsersPage() {
                 <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-700">
                   {isRole(m.role) ? ROLE_LABELS[m.role] : m.role}
                 </span>
-                {account && !account.signedIn && (
-                  <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800">Jamais connecté</span>
+                {account?.deactivated ? (
+                  <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-medium text-red-800">Désactivé</span>
+                ) : (
+                  account && !account.signedIn && (
+                    <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800">Jamais connecté</span>
+                  )
                 )}
-                {ready && m.role !== "admin" && <RenewLinkForm userId={m.id} />}
+                {ready && m.role !== "admin" && !account?.deactivated && <RenewLinkForm userId={m.id} />}
+                {account && canChangeAccess(currentUser.id, m) && (
+                  <form action={setUserAccess}>
+                    <input type="hidden" name="userId" value={m.id} />
+                    <input type="hidden" name="access" value={account.deactivated ? "on" : "off"} />
+                    {account.deactivated ? (
+                      <button type="submit" className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-900 hover:bg-zinc-50">
+                        Réactiver
+                      </button>
+                    ) : (
+                      <ConfirmButton
+                        message={`Retirer l'accès de ${m.fullName} ? Cette personne ne pourra plus se connecter. Ses preuves de formation sont conservées et vous pourrez la réactiver.`}
+                        className="rounded-lg border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50"
+                      >
+                        Retirer
+                      </ConfirmButton>
+                    )}
+                  </form>
+                )}
               </li>
             );
           })}

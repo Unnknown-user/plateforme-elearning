@@ -35,7 +35,8 @@ Ajout validé : une **page d'accueil publique légère** (option A, dernière é
 - Code commenté de façon utile (le « pourquoi »), lisible par un développeur qui reprend le projet.
 - Tests à côté du code (`*.test.ts(x)`), obligatoires sur : droits d'accès, calcul des scores, traces de progression.
 - Commandes : `npm run dev` · `npm test` · `npm run typecheck` · `npm run lint` · `npm run build`.
-- Note : le Git installé (2.23) est ancien ; pas d'option `git init -b`.
+- Note : le Git installé sur le Mac (2.23) est ancien ; pas d'option `git init -b`.
+- Sous Windows : `npm.cmd`, et `--use-system-ca` si la connexion à Supabase échoue (README, section 7).
 
 ## État d'avancement
 - [x] **Étape 1** — Initialisation (projet, Git, tests, CLAUDE.md, README.md) — 2026-10-09
@@ -120,6 +121,9 @@ Ajout validé : une **page d'accueil publique légère** (option A, dernière é
 | 2026-12-07 | Site : fonds limités à une famille (bleu nuit, indigo très clair, blanc) ; maquettes détaillées fidèles à la plateforme (créer une formation, suivre l'équipe, se former), dessinées à taille réelle puis réduites | Demande de Mélissa : couleurs plus harmonieuses, visuels plus précis |
 | 2026-12-07 | Recherche gratuite sans IA dans les documents et formations (page Assistant) ; l'IA devient une option activée par la clé de l'organisme | Une PME peut démarrer sans frais ni compte API ; démos plus simples |
 | 2026-12-07 | Suivi : une ligne par personne, parcours dépliables, recherche par nom ou prénom (sans accents) | Demande de Mélissa : illisible avec une ligne par formation dès 100 salariés |
+| 2026-12-08 | Parcours publiés attribuables dès la création du lien d'invitation (apprenants seulement, avec les droits de l'administrateur) ; le suivi liste aussi les apprenants sans parcours | Demande de Mélissa : une personne invitée sans parcours était introuvable dans le suivi |
+| 2026-12-08 | Retrait d'un utilisateur = désactivation (blocage Supabase), réactivable ; jamais pour un administrateur ni soi-même. Bouton « + » du suivi pour ajouter des parcours à un apprenant | Choix de Mélissa : conserver les preuves de formation |
+| 2026-12-08 | Notifications sur la plateforme (nouveau parcours, attestation disponible) en haut de « Mes formations », déduites du suivi, sans table ni lecture/non-lu. Notifications par e-mail (nouveau parcours, documents de fin de formation) à réaliser **après la mise en ligne** (étape 16) | Demande de Mélissa ; l'e-mail demande un service d'envoi, une adresse expéditrice et un site en ligne |
 | 2026-10-09 | `@types/node` en v24 | Aligné sur Node 24 ; évite un conflit de dépendances avec Vitest |
 
 ## Plus tard (hors périmètre)
@@ -133,7 +137,7 @@ Classée par priorité. Marqueur : ⚠️ À REVOIR AVANT MISE EN VENTE. À trai
 
 ### Priorité 1 — Obligatoire avant tout pilote avec de vrais apprenants
 1. ⚠️ **RGPD** : registre des traitements, information des personnes, droit d'accès / effacement (y compris tentatives de quiz et traces), durée de conservation, contrats de sous-traitance (Supabase, Vercel), politique de confidentialité, mentions légales du site.
-2. ⚠️ **Sécurité** : audit de l'isolation entre organismes (règles RLS et fonctions SQL `submit_quiz_attempt`, `mark_content_done`, `track_course_time`), politique de mots de passe, double authentification, « mot de passe oublié », envoi automatique des invitations par e-mail (aujourd'hui : lien copié à la main), désactivation et suppression d'un compte, audit des usages de la clé « secret », limitation des tentatives de connexion, sauvegardes, journal d'accès.
+2. ⚠️ **Sécurité** : audit de l'isolation entre organismes (règles RLS et fonctions SQL `submit_quiz_attempt`, `mark_content_done`, `track_course_time`), politique de mots de passe, double authentification, « mot de passe oublié », envoi automatique des invitations par e-mail (aujourd'hui : lien copié à la main), suppression définitive d'un compte (la désactivation existe, mais la base accepte encore le jeton d'une personne désactivée jusqu'à son expiration, et le suivi ne la distingue pas), audit des usages de la clé « secret », limitation des tentatives de connexion, sauvegardes, journal d'accès.
 3. ⚠️ **Comptes de démo** : mot de passe unique et simple, tables d'authentification alimentées par SQL direct : à supprimer avant toute mise en production.
 
 ### Priorité 2 — Avant la mise en vente
@@ -148,6 +152,6 @@ Classée par priorité. Marqueur : ⚠️ À REVOIR AVANT MISE EN VENTE. À trai
 10. ⚠️ **Accessibilité (RGAA)** : audit complet (contrastes des couleurs choisies par les organismes, navigation au clavier, lecteurs d'écran) ; thème clair uniquement (pas de mode sombre).
 11. ⚠️ **Performance à l'échelle** : pagination des listes, index, mise en cache, volumétrie ; les règles d'accès (`can_access_course`, `is_enrolled`) sont des fonctions SQL appelées ligne par ligne, à mesurer avec beaucoup de données ; la liste des apprenants (inscriptions, groupes) n'est pas paginée.
 12. ⚠️ **Tests de bout en bout** (Playwright) en plus des tests unitaires et des tests sur base réelle ; la mesure du temps passé n'est pas testée dans un navigateur.
-13. ⚠️ **Dépendances de développement** : `npm audit` signale 5 vulnérabilités « high » dans l'outil de lint (`eslint-config-next` → `braces`), sans effet en production ; à traiter à la prochaine montée de version.
+13. ⚠️ **Dépendances de développement** : `npm audit` signale 5 vulnérabilités « high » dans l'outil de lint (`eslint-config-next` → `braces`), sans effet en production ; à traiter à la prochaine montée de version. Relevé du 2026-12-07 : 10 vulnérabilités (1 critique, 2 « high », 7 modérées), dont une « high » en production (`zod`, correctif disponible via `npm audit fix`).
 14. ⚠️ **IA** : accord de sous-traitance et information RGPD pour l'envoi de documents à Anthropic ; mention des contenus générés par IA ; plafond et suivi de consommation par organisme ; durée d'exécution sur l'hébergeur ; coffre-fort pour les clés des clients ; assistant : limite de questions en mémoire (à mettre en base), la recherche par mots peut manquer un passage (recherche par le sens à envisager) ; PDF scannés non lus, qualité des réponses à évaluer sur un jeu de questions.
 15. ⚠️ SCORM / xAPI · facturation et abonnements · CGV / CGU · notifications e-mail · application mobile.

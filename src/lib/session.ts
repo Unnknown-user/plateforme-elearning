@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, isRole, type Action, type Role } from "@/lib/permissions";
+import { isDeactivated } from "@/lib/users-rules";
 
 export type CurrentUser = {
   id: string;
@@ -38,7 +39,8 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return null;
+  // Un compte désactivé perd l'accès tout de suite, même si sa session n'a pas encore expiré.
+  if (!user || isDeactivated(user)) return null;
 
   // Les règles d'isolation de la base garantissent qu'on ne reçoit que SON organisme.
   const { data } = await supabase

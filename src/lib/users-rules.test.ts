@@ -1,5 +1,42 @@
 import { describe, expect, it } from "vitest";
-import { buildInviteLink, parseInviteFragment, validateNewUser, validatePassword } from "./users-rules";
+import {
+  buildInviteLink,
+  canChangeAccess,
+  coursesToAssign,
+  isDeactivated,
+  parseInviteFragment,
+  validateNewUser,
+  validatePassword,
+} from "./users-rules";
+
+describe("désactivation d'un compte", () => {
+  const now = new Date("2026-12-08T10:00:00Z");
+
+  it("reconnaît un compte bloqué, pas un compte actif ou dont le blocage est fini", () => {
+    expect(isDeactivated({ banned_until: "2126-01-01T00:00:00Z" }, now)).toBe(true);
+    expect(isDeactivated({ banned_until: "2026-01-01T00:00:00Z" }, now)).toBe(false);
+    expect(isDeactivated({}, now)).toBe(false);
+    expect(isDeactivated(null, now)).toBe(false);
+  });
+
+  it("ne permet de désactiver ni un administrateur ni soi-même", () => {
+    expect(canChangeAccess("moi", { id: "autre", role: "learner" })).toBe(true);
+    expect(canChangeAccess("moi", { id: "autre", role: "admin" })).toBe(false);
+    expect(canChangeAccess("moi", { id: "moi", role: "trainer" })).toBe(false);
+  });
+});
+
+describe("parcours attribués à l'invitation", () => {
+  const published = [{ id: "a" }, { id: "b" }];
+
+  it("ne garde que des parcours publiés de l'organisme, sans doublon", () => {
+    expect(coursesToAssign("learner", ["b", "b", "brouillon-ou-autre-organisme"], published)).toEqual(["b"]);
+  });
+
+  it("n'attribue rien à un formateur", () => {
+    expect(coursesToAssign("trainer", ["a"], published)).toEqual([]);
+  });
+});
 
 describe("nouvel utilisateur", () => {
   const base = { firstName: " Anne ", lastName: " Le   Gall ", email: " Anne.LeGall@Exemple.test ", role: "learner" };

@@ -45,7 +45,18 @@ export function nextCourse<T extends Row>(rows: readonly T[]): T | null {
   return started[0] ?? rows.find((r) => r.tracking.status === "not_started") ?? null;
 }
 
-export type SetupStep = { label: string; href: string; done: boolean };
+/**
+ * Notifications de l'apprenant, déduites de son suivi (rien n'est enregistré) : un parcours reste
+ * « nouveau » tant qu'il n'est pas commencé, une attestation reste signalée une fois le parcours terminé.
+ */
+export function learnerNotices<T extends Row>(rows: readonly T[]): { newCourses: T[]; documents: T[] } {
+  return {
+    newCourses: rows.filter((r) => r.tracking.status === "not_started"),
+    documents: rows.filter((r) => r.tracking.status === "completed"),
+  };
+}
+
+export type SetupStep ={ label: string; href: string; done: boolean };
 
 export function setupSteps(input: { branded: boolean; courses: number; learners: number; enrollments: number }): SetupStep[] {
   return [

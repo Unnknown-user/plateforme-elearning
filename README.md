@@ -110,6 +110,18 @@ Entre deux démos (tentatives de quiz limitées, couleurs modifiées), dans le S
 3. Recrée `.env.local` (section 2) : il n'est jamais envoyé avec le code.
 4. `npm install`, puis `npm run dev`. La base Supabase est la même : rien à réappliquer.
 
+### Particularités rencontrées sous Windows
+
+- **PowerShell bloque `npm`** (« l'exécution de scripts est désactivée ») : tape `npm.cmd` à la place de `npm`.
+- **« Connexion au service impossible »** alors qu'Internet fonctionne : un antivirus qui inspecte le trafic sécurisé (Avast par exemple) peut en être la cause. Lance l'application ainsi, dans PowerShell, depuis le dossier du projet. Les certificats restent vérifiés, avec la liste de Windows :
+
+```powershell
+$env:NODE_OPTIONS='--use-system-ca'; npm.cmd run dev
+```
+
+- **« Another next dev server is already running »** : l'application tourne déjà, ouvre http://localhost:3000.
+- **« Filename too long »** au clonage : place le projet dans un dossier au chemin court (Bureau, Documents).
+
 ## 8. Variables d'environnement
 
 | Variable | Rôle |

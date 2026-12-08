@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Award, ChevronDown, Search } from "lucide-react";
+import { Award, ChevronDown, Plus, Search } from "lucide-react";
+import { addCoursesToLearner } from "./actions";
 import { ProgressBar, TrackingBadge } from "@/components/course-ui";
 import { initials } from "@/lib/branding";
 import { filterLearners } from "@/lib/learner-search";
@@ -35,8 +36,9 @@ export type PersonTracking = {
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
 /** Une ligne par personne ; ses parcours se déplient avec la flèche. */
-export function TrackingTable({ people }: { people: PersonTracking[] }) {
+export function TrackingTable({ people, courses }: { people: PersonTracking[]; courses: { id: string; title: string }[] }) {
   const [query, setQuery] = useState("");
+  const [adding, setAdding] = useState<string | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const shown = filterLearners(people, query);
 
@@ -70,14 +72,16 @@ export function TrackingTable({ people }: { people: PersonTracking[] }) {
         {shown.map((person) => {
           const expanded = open.has(person.id);
           const color = AVATAR_COLORS[people.indexOf(person) % AVATAR_COLORS.length];
+          const available = courses.filter((c) => !person.courses.some((assigned) => assigned.id === c.id));
           return (
             <li key={person.id} className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
+              <div className="flex items-center">
               <button
                 type="button"
                 onClick={() => toggle(person.id)}
                 aria-expanded={expanded}
                 aria-controls={`parcours-${person.id}`}
-                className="flex w-full items-center gap-3 p-4 text-left hover:bg-zinc-50"
+                className="flex min-w-0 flex-1 items-center gap-3 p-4 text-left hover:bg-zinc-50"
               >
                 <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-2">
                 <span aria-hidden style={{ backgroundColor: color }} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white">
@@ -86,8 +90,9 @@ export function TrackingTable({ people }: { people: PersonTracking[] }) {
                 <span className="min-w-40 flex-1">
                   <span className="block font-semibold text-zinc-900">{person.displayName}</span>
                   <span className="block text-xs text-zinc-600">
-                    {person.courses.length} parcours · {plural(person.completed, "terminé")} · {person.inProgress} en cours
-                    {person.notStarted > 0 ? ` · ${plural(person.notStarted, "non commencé")}` : ""}
+                    {person.courses.length === 0
+                      ? "Aucun parcours publié attribué"
+                      : `${person.courses.length} parcours · ${plural(person.completed, "terminé")} · ${person.inProgress} en cours${person.notStarted > 0 ? ` · ${plural(person.notStarted, "non commencé")}` : ""}`}
                   </span>
                 </span>
                 <span className="w-44">
@@ -98,8 +103,54 @@ export function TrackingTable({ people }: { people: PersonTracking[] }) {
                 </span>
                 <ChevronDown className={`h-5 w-5 shrink-0 text-zinc-500 transition ${expanded ? "rotate-180" : ""}`} aria-hidden />
               </button>
+              <button
+                type="button"
+                onClick={() => setAdding(adding === person.id ? null : person.id)}
+                aria-expanded={adding === person.id}
+                aria-label={`Ajouter un parcours à ${person.displayName}`}
+                title="Ajouter un parcours"
+                className="mr-4 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand)] text-[var(--brand-contrast)] hover:opacity-90"
+              >
+                <Plus className="h-5 w-5" aria-hidden />
+              </button>
+              </div>
 
-              {expanded && (
+              {adding === person.id &&
+                (available.length === 0 ? (
+                  <p className="border-t border-zinc-100 p-4 text-sm text-zinc-700">Tous les parcours publiés lui sont déjà attribués.</p>
+                ) : (
+                  <form
+                    action={async (formData) => {
+                      await addCoursesToLearner(formData);
+                      setAdding(null);
+                    }}
+                    className="space-y-3 border-t border-zinc-100 p-4"
+                  >
+                    <input type="hidden" name="learnerId" value={person.id} />
+                    <fieldset>
+                      <legend className="text-sm font-medium text-zinc-900">Parcours à ajouter</legend>
+                      <div className="mt-2 grid max-h-48 gap-2 overflow-y-auto sm:grid-cols-2">
+                        {available.map((course) => (
+                          <label key={course.id} className="flex items-start gap-2 text-sm text-zinc-900">
+                            <input type="checkbox" name="courseId" value={course.id} className="mt-0.5 h-4 w-4 accent-[var(--brand)]" />
+                            {course.title}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                    <button type="submit" className="rounded-lg bg-[var(--brand)] px-4 py-2 text-sm font-medium text-[var(--brand-contrast)]">
+                      Ajouter
+                    </button>
+                  </form>
+                ))}
+
+              {expanded && person.courses.length === 0 && (
+                <p id={`parcours-${person.id}`} className="border-t border-zinc-100 bg-zinc-50 p-4 text-sm text-zinc-700">
+                  Pour l&apos;inscrire, ouvrez un parcours publié dans « Mes parcours », bloc « Inscriptions ».
+                </p>
+              )}
+
+              {expanded && person.courses.length > 0 && (
                 <div id={`parcours-${person.id}`} className="overflow-x-auto border-t border-zinc-100 bg-zinc-50">
                   <table className="w-full min-w-[44rem] text-left text-sm">
                     <thead className="text-xs uppercase tracking-wide text-zinc-500">

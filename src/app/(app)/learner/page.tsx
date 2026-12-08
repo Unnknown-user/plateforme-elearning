@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Bell } from "lucide-react";
 import { CourseCard, ProgressBar } from "@/components/course-ui";
 import { Card, PageHeader } from "@/components/page-header";
 import { listCourses } from "@/lib/courses";
-import { nextCourse } from "@/lib/dashboard";
+import { learnerNotices, nextCourse } from "@/lib/dashboard";
 import { requireUser } from "@/lib/session";
 import { loadTracking } from "@/lib/tracking-data";
 
@@ -14,10 +14,40 @@ export default async function LearnerPage() {
   const progressByCourse = new Map(tracking.rows.map((r) => [r.course.id, r.tracking]));
   const firstName = user.fullName.split(" ")[0];
   const resume = nextCourse(tracking.rows);
+  const { newCourses, documents } = learnerNotices(tracking.rows);
 
   return (
     <>
       <PageHeader title={`Bonjour ${firstName} 👋`} description="Retrouvez ici les formations de votre organisme." />
+      {newCourses.length + documents.length > 0 && (
+        <Card className="mb-8">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-zinc-900">
+            <Bell className="h-5 w-5 text-[var(--brand)]" aria-hidden /> Notifications ({newCourses.length + documents.length})
+          </h2>
+          <ul className="mt-3 divide-y divide-zinc-100 text-sm text-zinc-900">
+            {newCourses.map((r) => (
+              <li key={r.course.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <span>
+                  Nouveau parcours attribué : <strong>{r.course.title}</strong>
+                </span>
+                <Link href={`/learner/${r.course.id}`} className="font-medium text-[var(--brand)] underline">
+                  Commencer
+                </Link>
+              </li>
+            ))}
+            {documents.map((r) => (
+              <li key={r.course.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <span>
+                  Votre attestation de fin de formation est disponible : <strong>{r.course.title}</strong>
+                </span>
+                <a href={`/api/attestation/${r.course.id}`} className="font-medium text-[var(--brand)] underline">
+                  Télécharger (PDF)
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       {resume && (
         <Link
           href={`/learner/${resume.course.id}`}

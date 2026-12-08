@@ -22,6 +22,8 @@ function LinkResult({ state }: { state: InviteState }) {
       <p className="text-sm font-medium text-emerald-900">
         Lien prêt pour {state.name}. Copiez-le et envoyez-le à cette personne : il ne sert qu&apos;une fois et expire.
       </p>
+      {state.enrolled ? <p className="text-sm text-emerald-900">{state.enrolled} parcours attribué{state.enrolled > 1 ? "s" : ""}.</p> : null}
+      {state.warning && <p className="text-sm font-medium text-amber-800">{state.warning}</p>}
       <div className="flex flex-wrap gap-2">
         <input readOnly value={state.link} aria-label="Lien d'invitation" onFocus={(e) => e.target.select()} className={`${field} mt-0 min-w-0 flex-1`} />
         <button
@@ -37,10 +39,12 @@ function LinkResult({ state }: { state: InviteState }) {
   );
 }
 
-export function InviteForm() {
+export function InviteForm({ courses }: { courses: { id: string; title: string }[] }) {
   const [state, action, pending] = useActionState<InviteState, FormData>(inviteUser, initial);
+  const [role, setRole] = useState("learner");
   return (
-    <form action={action} className="space-y-4">
+    // Le formulaire est remis à zéro après l'envoi : le rôle mémorisé doit suivre.
+    <form action={action} onReset={() => setRole("learner")} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-medium text-zinc-900">
           Prénom
@@ -56,12 +60,29 @@ export function InviteForm() {
         </label>
         <label className="text-sm font-medium text-zinc-900">
           Rôle
-          <select name="role" defaultValue="learner" className={field}>
+          <select name="role" defaultValue="learner" onChange={(e) => setRole(e.target.value)} className={field}>
             <option value="learner">Apprenant</option>
             <option value="trainer">Formateur</option>
           </select>
         </label>
       </div>
+      {role === "learner" && (
+        <fieldset>
+          <legend className="text-sm font-medium text-zinc-900">Parcours à attribuer (facultatif)</legend>
+          {courses.length === 0 ? (
+            <p className="mt-1 text-sm text-zinc-600">Aucun parcours publié pour le moment.</p>
+          ) : (
+            <div className="mt-2 grid max-h-48 gap-2 overflow-y-auto sm:grid-cols-2">
+              {courses.map((course) => (
+                <label key={course.id} className="flex items-start gap-2 text-sm text-zinc-900">
+                  <input type="checkbox" name="courseId" value={course.id} className="mt-0.5 h-4 w-4 accent-[var(--brand)]" />
+                  {course.title}
+                </label>
+              ))}
+            </div>
+          )}
+        </fieldset>
+      )}
       <button
         type="submit"
         disabled={pending}

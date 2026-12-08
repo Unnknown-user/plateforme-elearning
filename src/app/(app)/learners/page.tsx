@@ -18,20 +18,22 @@ export default async function LearnersPage() {
   const totalSeconds = rows.reduce((sum, r) => sum + r.tracking.timeSeconds, 0);
 
   // Textes préparés côté serveur : le tableau n'a plus qu'à les afficher, filtrer et déplier.
-  const people: PersonTracking[] = groupByLearner(rows).map((group) => {
-    const { learner } = group.rows[0]!;
+  // On part de la liste des apprenants : une personne sans parcours doit rester visible.
+  const groups = new Map(groupByLearner(rows).map((group) => [group.learnerId, group]));
+  const people: PersonTracking[] = learners.map((learner) => {
+    const group = groups.get(learner.id);
     return {
-      id: group.learnerId,
+      id: learner.id,
       fullName: learner.fullName,
       lastName: learner.lastName,
       displayName: formatFamilyFirst(learner.fullName, learner.lastName),
-      completed: group.completed,
-      inProgress: group.inProgress,
-      notStarted: group.notStarted,
-      percent: group.percent,
-      time: formatSeconds(group.timeSeconds),
-      lastActivity: formatDateFr(group.lastActivityAt),
-      courses: group.rows.map(({ course, tracking: t }) => ({
+      completed: group?.completed ?? 0,
+      inProgress: group?.inProgress ?? 0,
+      notStarted: group?.notStarted ?? 0,
+      percent: group?.percent ?? 0,
+      time: formatSeconds(group?.timeSeconds ?? 0),
+      lastActivity: formatDateFr(group?.lastActivityAt ?? null),
+      courses: (group?.rows ?? []).map(({ course, tracking: t }) => ({
         id: course.id,
         title: course.title,
         status: t.status,
@@ -71,12 +73,10 @@ export default async function LearnersPage() {
         <StatCard tone="violet" icon={<Award className="h-6 w-6" aria-hidden />} label="Temps total passé" value={formatSeconds(totalSeconds)} />
       </div>
 
-      {rows.length === 0 ? (
-        <Card className="py-14 text-center text-zinc-600">
-          {courses.length === 0 ? "Aucun parcours publié pour le moment." : "Aucun apprenant n'est encore inscrit à un parcours publié."}
-        </Card>
+      {people.length === 0 ? (
+        <Card className="py-14 text-center text-zinc-600">Aucun apprenant pour le moment.</Card>
       ) : (
-        <TrackingTable people={people} />
+        <TrackingTable people={people} courses={courses.map(({ id, title }) => ({ id, title }))} />
       )}
       <p className="mt-4 text-sm text-zinc-600">
         Le temps passé mesure la présence active à l&apos;écran : c&apos;est une indication, pas une preuve d&apos;assiduité.

@@ -2,6 +2,7 @@
 // les visiteurs non connectés vers /login. (Next.js 16 : "proxy" remplace "middleware".)
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isDeactivated } from "@/lib/users-rules";
 
 const PUBLIC_PATHS = ["/", "/login", "/invitation"];
 
@@ -29,10 +30,12 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  if (!user && !PUBLIC_PATHS.includes(path)) {
+  // Un compte désactivé est traité comme un visiteur (sinon : aller-retour sans fin avec /login).
+  const active = Boolean(user) && !isDeactivated(user);
+  if (!active && !PUBLIC_PATHS.includes(path)) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
-  if (user && path === "/login") {
+  if (active && path === "/login") {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
   return response;
