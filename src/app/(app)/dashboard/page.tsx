@@ -8,7 +8,9 @@ import { completionRate, courseStats, INACTIVE_AFTER_DAYS, setupSteps, toRemind 
 import { deactivatedIds } from "@/lib/deactivated";
 import { formatFamilyFirst } from "@/lib/learner-search";
 import { can } from "@/lib/permissions";
+import { TeamNotice } from "@/components/team-notice";
 import { requireUser } from "@/lib/session";
+import { listTeamMembers } from "@/lib/team-data";
 import { formatDateFr } from "@/lib/tracking";
 import { loadTracking } from "@/lib/tracking-data";
 
@@ -19,7 +21,7 @@ export default async function DashboardPage() {
   const user = await requireUser();
   if (!can(user.role, "learners:view")) redirect("/learner");
 
-  const tracking = await loadTracking();
+  const [tracking, team] = await Promise.all([loadTracking(), listTeamMembers(user)]);
   const { courses } = tracking;
   // Un compte désactivé n'est plus à relancer ni à compter.
   const inactive = await deactivatedIds(tracking.learners.map((l) => l.id));
@@ -51,6 +53,8 @@ export default async function DashboardPage() {
           )}
         </div>
       </div>
+
+      <TeamNotice members={team} />
 
       {isAdmin && remaining > 0 && (
         <Card className="mb-6">

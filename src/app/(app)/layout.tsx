@@ -5,6 +5,7 @@ import { SidebarNav } from "@/components/sidebar-nav";
 import { contrastColor, initials } from "@/lib/branding";
 import { getMenu, ROLE_LABELS } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
+import { hasTeamMembers } from "@/lib/team-data";
 import { signOut } from "@/app/login/actions";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -19,6 +20,7 @@ async function AppShell({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const { organization } = user;
   const brand = organization.primaryColor;
+  const hasTeam = await hasTeamMembers(user);
 
   // Marque blanche : la couleur de l'organisme est exposée à toute l'interface via des variables CSS.
   const brandVars = { "--brand": brand, "--brand-contrast": contrastColor(brand) } as CSSProperties;
@@ -43,7 +45,7 @@ async function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         }
       >
-        <SidebarNav items={getMenu(user.role)} />
+        <SidebarNav items={getMenu(user.role, { hasTeam })} />
 
         <div className="mt-auto flex items-center gap-3 border-t border-white/15 pt-4">
           <span

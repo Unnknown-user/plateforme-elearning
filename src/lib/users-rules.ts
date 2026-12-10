@@ -26,6 +26,32 @@ export function validateNewUser(raw: { firstName: string; lastName: string; emai
   return { ok: true, value: { firstName, lastName, email, role } };
 }
 
+export const JOB_FIELD_MAX = 100;
+
+export type JobInfo = { jobTitle: string | null; department: string | null; managerId: string | null };
+
+/**
+ * Fonction, service et manager (tous facultatifs). Le manager doit être un membre de l'organisme :
+ * la liste « members » vient de la base (droits de l'administrateur), jamais du formulaire.
+ */
+export function validateJobInfo(
+  raw: { jobTitle: string; department: string; managerId: string },
+  members: readonly { id: string }[],
+  selfId?: string,
+): Validation<JobInfo> {
+  const jobTitle = clean(raw.jobTitle);
+  const department = clean(raw.department);
+  if (jobTitle.length > JOB_FIELD_MAX || department.length > JOB_FIELD_MAX) {
+    return { ok: false, error: `La fonction et le service sont limités à ${JOB_FIELD_MAX} caractères.` };
+  }
+  const managerId = raw.managerId.trim();
+  if (managerId && managerId === selfId) return { ok: false, error: "Une personne ne peut pas être son propre manager." };
+  if (managerId && !members.some((m) => m.id === managerId)) {
+    return { ok: false, error: "Le manager choisi est introuvable dans votre organisme." };
+  }
+  return { ok: true, value: { jobTitle: jobTitle || null, department: department || null, managerId: managerId || null } };
+}
+
 /**
  * Parcours à attribuer à l'invitation : seulement à un apprenant, et seulement des parcours
  * publiés de l'organisme (la liste « published » vient de la base, jamais du formulaire).

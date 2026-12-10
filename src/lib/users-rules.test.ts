@@ -5,6 +5,7 @@ import {
   coursesToAssign,
   isDeactivated,
   parseInviteFragment,
+  validateJobInfo,
   validateNewUser,
   validatePassword,
 } from "./users-rules";
@@ -54,6 +55,35 @@ describe("nouvel utilisateur", () => {
     expect(validateNewUser({ ...base, email: "anne@exemple" }).ok).toBe(false);
     expect(validateNewUser({ ...base, role: "admin" }).ok).toBe(false);
     expect(validateNewUser({ ...base, role: "superadmin" }).ok).toBe(false);
+  });
+});
+
+describe("fonction, service et manager", () => {
+  const members = [{ id: "m1" }, { id: "m2" }];
+  const raw = { jobTitle: "  Chargée  de paie ", department: "RH", managerId: "m1" };
+
+  it("nettoie les textes et accepte un manager de l'organisme", () => {
+    expect(validateJobInfo(raw, members)).toEqual({
+      ok: true,
+      value: { jobTitle: "Chargée de paie", department: "RH", managerId: "m1" },
+    });
+  });
+
+  it("accepte des champs vides (tout est facultatif)", () => {
+    expect(validateJobInfo({ jobTitle: "", department: " ", managerId: "" }, members)).toEqual({
+      ok: true,
+      value: { jobTitle: null, department: null, managerId: null },
+    });
+  });
+
+  it("refuse qu'une personne soit son propre manager", () => {
+    expect(validateJobInfo({ ...raw, managerId: "m1" }, members, "m1").ok).toBe(false);
+    expect(validateJobInfo({ ...raw, managerId: "m1" }, members, "m2").ok).toBe(true);
+  });
+
+  it("refuse un manager d'un autre organisme et un texte trop long", () => {
+    expect(validateJobInfo({ ...raw, managerId: "autre-organisme" }, members).ok).toBe(false);
+    expect(validateJobInfo({ ...raw, jobTitle: "x".repeat(101) }, members).ok).toBe(false);
   });
 });
 

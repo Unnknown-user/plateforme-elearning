@@ -32,14 +32,16 @@ export function canAccessOrganization(userOrganizationId: string, targetOrganiza
   return userOrganizationId === targetOrganizationId;
 }
 
-export type MenuIcon = "assistant" | "home" | "learner" | "courses" | "learners" | "groups" | "users" | "settings";
+export type MenuIcon = "team" | "assistant" | "home" | "learner" | "courses" | "learners" | "groups" | "users" | "settings";
 export type MenuItem = { label: string; href: string; icon: MenuIcon };
 
 /** Menu affiché selon le rôle (libellés visibles en français). */
-export function getMenu(role: Role): MenuItem[] {
+export function getMenu(role: Role, options: { hasTeam?: boolean } = {}): MenuItem[] {
   const items: MenuItem[] = [];
   if (role === "learner") items.push({ label: "Mes formations", href: "/learner", icon: "learner" });
   if (can(role, "learners:view")) items.push({ label: "Accueil", href: "/dashboard", icon: "home" });
+  // « Mon équipe » : quel que soit le rôle, dès que des personnes sont rattachées à cette personne comme manager.
+  if (options.hasTeam) items.push({ label: "Mon équipe", href: "/team", icon: "team" });
   if (can(role, "course:manage")) items.push({ label: "Mes parcours", href: "/courses", icon: "courses" });
   if (can(role, "learners:view")) items.push({ label: "Apprenants et suivi", href: "/learners", icon: "learners" });
   if (can(role, "learners:view")) items.push({ label: "Groupes", href: "/groups", icon: "groups" });

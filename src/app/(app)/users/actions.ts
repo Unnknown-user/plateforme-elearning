@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { requireUser } from "@/lib/session";
 import { createAdminClient, hasAdminKey } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { buildInviteLink, canChangeAccess, coursesToAssign, isDeactivated, validateNewUser } from "@/lib/users-rules";
+import { buildInviteLink, canChangeAccess, coursesToAssign, isDeactivated, validateJobInfo, validateNewUser } from "@/lib/users-rules";
 
 export type InviteState = {
   error: string | null;
@@ -36,6 +36,19 @@ export async function inviteUser(_prev: InviteState, formData: FormData): Promis
   if (!parsed.ok) return fail(parsed.error);
   const { firstName, lastName, email, role } = parsed.value;
 
+  // Le manager est vérifié avant de créer le compte : la base ne renvoie que les membres de l'organisme.
+  const supabase = await createClient();
+  const { data: members } = await supabase.from("profiles").select("id").returns<{ id: string }[]>();
+  const job = validateJobInfo(
+    {
+      jobTitle: String(formData.get("jobTitle") ?? ""),
+      department: String(formData.get("department") ?? ""),
+      managerId: String(formData.get("managerId") ?? ""),
+    },
+    members ?? [],
+  );
+  if (!job.ok) return fail(job.error);
+
   const service = createAdminClient();
   const { data, error } = await service.auth.admin.generateLink({ type: "invite", email });
   if (error || !data.user || !data.properties) {
@@ -51,6 +64,9 @@ export async function inviteUser(_prev: InviteState, formData: FormData): Promis
     first_name: firstName,
     last_name: lastName,
     full_name: fullName,
+    job_title: job.value.jobTitle,
+    department: job.value.department,
+    manager_id: job.value.managerId,
   });
   if (profileError) {
     await service.auth.admin.deleteUser(data.user.id); // pas de compte à moitié créé
@@ -63,7 +79,6 @@ export async function inviteUser(_prev: InviteState, formData: FormData): Promis
   let enrolled = 0;
   let warning: string | undefined;
   if (role === "learner" && requested.length > 0) {
-    const supabase = await createClient();
     const { data: published } = await supabase.from("courses").select("id").eq("status", "published").returns<{ id: string }[]>();
     const courseIds = coursesToAssign(role, requested, published ?? []);
     const { error: enrollError } = courseIds.length
@@ -80,6 +95,45 @@ export async function inviteUser(_prev: InviteState, formData: FormData): Promis
   revalidatePath("/users");
   revalidatePath("/learners");
   return { error: null, name: fullName, link: buildInviteLink(await siteOrigin(), data.properties.hashed_token, "invite"), enrolled, warning };
+}
+
+export type JobState = { error: string | null; saved: boolean };
+
+/**
+ * Modifie la fonction, le service et le manager d'une personne existante. Avec les droits de
+ * l'administrateur (et non la clé « secret ») : la base limite la mise à jour à son organisme, et la clé
+ * étrangère composite refuse un manager d'un autre organisme. Changer de manager date le rattachement
+ * (trigger) et prévient le nouveau manager.
+ */
+export async function updateUserJob(_prev: JobState, formData: FormData): Promise<JobState> {
+  await requireUser("organization:manage");
+  const userId = String(formData.get("userId") ?? "");
+
+  const supabase = await createClient();
+  const { data: members } = await supabase.from("profiles").select("id").returns<{ id: string }[]>();
+  if (!(members ?? []).some((m) => m.id === userId)) return { error: "Personne introuvable.", saved: false };
+
+  const job = validateJobInfo(
+    {
+      jobTitle: String(formData.get("jobTitle") ?? ""),
+      department: String(formData.get("department") ?? ""),
+      managerId: String(formData.get("managerId") ?? ""),
+    },
+    members ?? [],
+    userId,
+  );
+  if (!job.ok) return { error: job.error, saved: false };
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ job_title: job.value.jobTitle, department: job.value.department, manager_id: job.value.managerId })
+    .eq("id", userId)
+    .select("id");
+  if (error || !data?.length) return { error: "Les modifications n'ont pas pu être enregistrées.", saved: false };
+
+  revalidatePath("/users");
+  revalidatePath("/team");
+  return { error: null, saved: true };
 }
 
 /**

@@ -15,7 +15,7 @@
 - Ne pousser sur GitHub que sur demande.
 - Uniquement des données fictives ; RGPD à traiter avant tout vrai salarié.
 - Aucune clé ni mot de passe dans le code, dans Git ou dans le chat. Le mot de passe de démonstration est dans le README.
-- Les scripts SQL sont lancés à la main dans l'éditeur SQL de Supabase (migrations 0001 à 0013 déjà appliquées : la base est en ligne, rien à relancer).
+- Les scripts SQL sont lancés à la main dans l'éditeur SQL de Supabase (migrations 0001 à 0017 déjà appliquées : la base est en ligne, rien à relancer).
 
 ## Fichier à recréer
 `.env.local` n'est pas sur GitHub. Le copier depuis le Mac par un moyen privé (clé USB ou gestionnaire de mots de passe).

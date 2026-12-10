@@ -60,6 +60,15 @@ describe("pages d'accueil et libellés", () => {
   });
 });
 
+describe("menu : mon équipe", () => {
+  it("n'apparaît que pour une personne qui a des collaborateurs, quel que soit son rôle", () => {
+    for (const role of ["admin", "trainer", "learner"] as const) {
+      expect(getMenu(role).map((i) => i.label)).not.toContain("Mon équipe");
+      expect(getMenu(role, { hasTeam: true }).map((i) => i.label)).toContain("Mon équipe");
+    }
+  });
+});
+
 describe("menu : groupes", () => {
   const labels = (r: Parameters<typeof getMenu>[0]) => getMenu(r).map((i) => i.label);
 
