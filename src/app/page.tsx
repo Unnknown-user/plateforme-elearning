@@ -54,7 +54,7 @@ export default function Home() {
       <header className="sticky top-0 z-30 border-b border-zinc-100 bg-white/80 backdrop-blur-lg">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <span className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold sm:text-lg">
-            <GraduationCap className="h-7 w-7 text-blue-700" aria-hidden /> Plateforme e-learning
+            <GraduationCap className="h-7 w-7 text-blue-700" aria-hidden /> Abiliteam
           </span>
           <nav aria-label="Sections" className="hidden gap-7 text-sm font-medium text-zinc-600 lg:flex">
             {NAV.map((item) => (

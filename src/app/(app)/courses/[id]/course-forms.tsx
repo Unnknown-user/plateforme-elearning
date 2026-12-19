@@ -194,7 +194,7 @@ export function EditContentForm({ courseId, content }: { courseId: string; conte
 export function EditCourseForm({
   course,
 }: {
-  course: { id: string; title: string; description: string; objectives: string; duration_minutes: number };
+  course: { id: string; title: string; description: string; objectives: string; duration_minutes: number; due_days: number | null };
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(updateCourse, { error: null });
   return (
@@ -242,6 +242,13 @@ export function EditCourseForm({
             key={course.duration_minutes}
             className={`${field} max-w-40`}
           />
+        </label>
+        <label className="block text-sm font-medium text-zinc-900">
+          Délai pour terminer <span className="font-normal text-zinc-600">(en jours, facultatif)</span>
+          <input name="dueDays" type="number" min={1} max={730} step={1} defaultValue={course.due_days ?? ""} key={course.due_days} className={`${field} max-w-40`} />
+          <span className="mt-1 block font-normal text-zinc-600">
+            Compté depuis l&apos;inscription de chaque personne (ou depuis aujourd&apos;hui pour les personnes déjà inscrites). Vide : pas de date limite.
+          </span>
         </label>
         {state.error && (
           <p role="alert" className="text-sm text-red-700">

@@ -9,6 +9,7 @@
 // ⚠️ À REVOIR AVANT MISE EN VENTE : audit de cet usage de la clé « secret » (voir CLAUDE.md, sécurité).
 import "server-only";
 import { deactivatedIds } from "@/lib/deactivated";
+import { computeDeadline, type Deadline } from "@/lib/deadlines";
 import { sortByFamilyName } from "@/lib/learner-search";
 import { createAdminClient, hasAdminKey } from "@/lib/supabase/admin";
 import { REMINDER_COOLDOWN_HOURS, type TeamMember } from "@/lib/team";
@@ -66,6 +67,7 @@ export type TeamCourseProgress = {
   tracking: CourseTracking;
   /** Vrai si la personne a déjà été relancée pour ce parcours pendant le délai d'attente. */
   recentlyReminded: boolean;
+  deadline: Deadline;
 };
 export type TeamMemberProgress = TeamMember & { courses: TeamCourseProgress[] };
 
@@ -94,8 +96,8 @@ export async function loadTeamProgress(manager: Manager): Promise<TeamMemberProg
     moduleIds.length
       ? service.from("quizzes").select("id, module_id").eq("organization_id", orgId).in("module_id", moduleIds).returns<{ id: string; module_id: string }[]>()
       : { data: [] as { id: string; module_id: string }[] },
-    service.from("enrollments").select("learner_id, course_id").eq("organization_id", orgId).in("learner_id", ids).returns<{ learner_id: string; course_id: string }[]>(),
-    service.from("group_members").select("group_id, learner_id").eq("organization_id", orgId).in("learner_id", ids).returns<{ group_id: string; learner_id: string }[]>(),
+    service.from("enrollments").select("learner_id, course_id, created_at").eq("organization_id", orgId).in("learner_id", ids).returns<{ learner_id: string; course_id: string; created_at: string }[]>(),
+    service.from("group_members").select("group_id, learner_id, created_at").eq("organization_id", orgId).in("learner_id", ids).returns<{ group_id: string; learner_id: string; created_at: string }[]>(),
     service
       .from("content_completions")
       .select("learner_id, content_id, completed_at")
@@ -127,14 +129,31 @@ export async function loadTeamProgress(manager: Manager): Promise<TeamMemberProg
 
   const groupIds = [...new Set((groupMembers.data ?? []).map((g) => g.group_id))];
   const { data: groupEnrollments } = groupIds.length
-    ? await service.from("group_enrollments").select("group_id, course_id").eq("organization_id", orgId).in("group_id", groupIds).returns<{ group_id: string; course_id: string }[]>()
-    : { data: [] as { group_id: string; course_id: string }[] };
+    ? await service.from("group_enrollments").select("group_id, course_id, created_at").eq("organization_id", orgId).in("group_id", groupIds).returns<{ group_id: string; course_id: string; created_at: string }[]>()
+    : { data: [] as { group_id: string; course_id: string; created_at: string }[] };
 
   // Même règle d'accès que partout : inscription individuelle OU par un groupe dont on est membre.
-  const enrolled = new Set((enrollments.data ?? []).map((e) => `${e.learner_id}:${e.course_id}`));
+  // On garde la date d'inscription la plus ancienne : elle sert de départ au délai.
+  const enrolled = new Map<string, string>();
+  const enroll = (key: string, at: string) => {
+    const known = enrolled.get(key);
+    if (!known || Date.parse(at) < Date.parse(known)) enrolled.set(key, at);
+  };
+  for (const e of enrollments.data ?? []) enroll(`${e.learner_id}:${e.course_id}`, e.created_at);
   for (const member of groupMembers.data ?? []) {
-    for (const ge of groupEnrollments ?? []) if (ge.group_id === member.group_id) enrolled.add(`${member.learner_id}:${ge.course_id}`);
+    for (const ge of groupEnrollments ?? []) {
+      if (ge.group_id !== member.group_id) continue;
+      enroll(`${member.learner_id}:${ge.course_id}`, Date.parse(ge.created_at) > Date.parse(member.created_at) ? ge.created_at : member.created_at);
+    }
   }
+  const { data: dueRows } = await service
+    .from("courses")
+    .select("id, due_days, due_set_at")
+    .eq("organization_id", orgId)
+    .not("due_days", "is", null)
+    .returns<{ id: string; due_days: number; due_set_at: string | null }[]>();
+  const dues = new Map((dueRows ?? []).map((d) => [d.id, d]));
+  const now = new Date();
 
   const quizzesByModule = new Map((quizzes.data ?? []).map((q) => [q.module_id, q.id]));
   return members.map((member) => ({
@@ -144,11 +163,7 @@ export async function loadTeamProgress(manager: Manager): Promise<TeamMemberProg
       .map((course) => {
         const time = (times.data ?? []).find((t) => t.learner_id === member.id && t.course_id === course.id);
         const quizIds = course.modules.flatMap((m) => (quizzesByModule.has(m.id) ? [quizzesByModule.get(m.id)!] : []));
-        return {
-          courseId: course.id,
-          title: course.title,
-          recentlyReminded: reminded.has(`${member.id}:${course.id}`),
-          tracking: buildTracking({
+        const tracking = buildTracking({
             structure: { contentIds: course.modules.flatMap((m) => m.contents.map((c) => c.id)), quizIds },
             completions: (completions.data ?? [])
               .filter((c) => c.learner_id === member.id)
@@ -159,7 +174,22 @@ export async function loadTeamProgress(manager: Manager): Promise<TeamMemberProg
             timeSeconds: time?.seconds ?? 0,
             timeFirstSeenAt: time?.first_seen_at ?? null,
             timeLastSeenAt: time?.last_seen_at ?? null,
-          }),
+        });
+        const due = dues.get(course.id);
+        return {
+          courseId: course.id,
+          title: course.title,
+          recentlyReminded: reminded.has(`${member.id}:${course.id}`),
+          tracking,
+          deadline: computeDeadline(
+            {
+              dueDays: due?.due_days ?? null,
+              dueSetAt: due?.due_set_at ?? null,
+              enrolledAt: enrolled.get(`${member.id}:${course.id}`) ?? null,
+              completed: tracking.status === "completed",
+            },
+            now,
+          ),
         };
       }),
   }));

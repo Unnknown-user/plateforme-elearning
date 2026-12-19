@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Deadline } from "./deadlines";
 import { completionRate, courseStats, nextCourse, setupSteps, toRemind } from "./dashboard";
 import type { TrackingStatus } from "./tracking";
 
@@ -67,5 +68,20 @@ describe("suivi regroupé par personne", () => {
     const [a, b] = groupByLearner([done, started, row("b", "X", "not_started")]);
     expect(a).toMatchObject({ learnerId: "a", completed: 1, inProgress: 1, notStarted: 0, percent: 63, timeSeconds: 90, lastActivityAt: "2026-12-01T10:00:00Z" });
     expect(b).toMatchObject({ learnerId: "b", notStarted: 1, percent: 0, lastActivityAt: null });
+  });
+});
+
+describe("à relancer : retards", () => {
+  it("place les parcours en retard en tête, même avec une activité récente", () => {
+    const now = new Date("2026-12-13T10:00:00Z");
+    const late: Deadline = { dueOn: "2026-12-01", daysLeft: -12, state: "overdue" };
+    const row = (id: string, status: "not_started" | "in_progress", deadline: Deadline) => ({
+      learner: { id },
+      course: { id: "c", title: "C" },
+      deadline,
+      tracking: { status, lastActivityAt: status === "in_progress" ? "2026-12-12T10:00:00Z" : null } as never,
+    });
+    const list = [row("jamais", "not_started", null), row("retard", "in_progress", late), row("actif", "in_progress", null)];
+    expect(toRemind(list, now).map((r) => r.learner.id)).toEqual(["retard", "jamais"]);
   });
 });

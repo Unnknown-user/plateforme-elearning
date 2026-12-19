@@ -5,7 +5,7 @@ import { ContentView, StatusBadge } from "@/components/course-ui";
 import { Card } from "@/components/page-header";
 import { formatDuration } from "@/lib/content";
 import { QuizEditor } from "@/components/quiz-editor";
-import { getCourse, signedPdfUrls } from "@/lib/courses";
+import { getCourse, getCourseDueDays, signedPdfUrls } from "@/lib/courses";
 import { getQuizzesByModule } from "@/lib/quizzes";
 import { requireUser } from "@/lib/session";
 import { ConfirmButton } from "@/components/confirm-button";
@@ -93,7 +93,7 @@ export default async function CourseManagePage({
         </p>
       )}
 
-      <EditCourseForm course={course} />
+      <EditCourseForm course={{ ...course, due_days: await getCourseDueDays(course.id) }} />
 
       <EnrollmentPanel courseId={course.id} published={published} data={enrollment} />
 

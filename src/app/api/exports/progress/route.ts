@@ -16,13 +16,14 @@ export async function GET() {
     [
       "Apprenant", "Parcours", "Statut", "Progression (%)", "Contenus terminés", "Contenus au total",
       "Quiz réussis", "Quiz au total", "Score moyen aux quiz (%)", "Tentatives de quiz",
-      "Temps passé (minutes)", "Première activité", "Dernière activité", "Date de fin",
+      "Temps passé (minutes)", "Première activité", "Dernière activité", "Date de fin", "Échéance", "En retard",
     ],
-    rows.map(({ learner, course, tracking: t }) => [
+    rows.map(({ learner, course, tracking: t, deadline }) => [
       formatFamilyFirst(learner.fullName, learner.lastName), course.title, STATUS_LABELS[t.status], t.percent, t.doneContents, t.totalContents,
       t.passedQuizzes, t.totalQuizzes, t.averageBestScore, t.attemptsCount,
       Math.round(t.timeSeconds / 60), t.startedAt ? formatDateTimeFr(t.startedAt) : null,
       t.lastActivityAt ? formatDateTimeFr(t.lastActivityAt) : null, t.completedAt ? formatDateTimeFr(t.completedAt) : null,
+      deadline ? deadline.dueOn.split("-").reverse().join("/") : null, deadline?.state === "overdue" ? "Oui" : null,
     ]),
   );
   return new Response(csv, {

@@ -1,5 +1,6 @@
 "use server";
 
+import { parseDueDays } from "@/lib/deadlines";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -217,11 +218,14 @@ export async function updateCourse(_prev: FormState, formData: FormData): Promis
     duration: text(formData, "duration"),
   });
   if (!parsed.ok) return { error: parsed.error };
+  const due = parseDueDays(text(formData, "dueDays"));
+  if (!due.ok) return { error: due.error };
 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("courses")
     .update({
+      due_days: due.value,
       title: parsed.value.title,
       description: parsed.value.description,
       objectives: parsed.value.objectives,

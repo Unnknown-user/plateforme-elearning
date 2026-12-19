@@ -1,7 +1,8 @@
 // Calculs des écrans d'accueil (logique pure, testée dans dashboard.test.ts).
+import type { Deadline } from "@/lib/deadlines";
 import type { CourseTracking } from "@/lib/tracking";
 
-type Row = { learner: { id: string }; course: { id: string; title: string }; tracking: CourseTracking };
+type Row = { learner: { id: string }; course: { id: string; title: string }; tracking: CourseTracking; deadline?: Deadline };
 
 /** Sans activité depuis ce nombre de jours, une inscription non terminée est « à relancer ». */
 export const INACTIVE_AFTER_DAYS = 14;
@@ -11,13 +12,13 @@ export function completionRate(rows: readonly Row[]): number {
   return Math.round((rows.filter((r) => r.tracking.status === "completed").length * 100) / rows.length);
 }
 
-/** Inscriptions jamais commencées, puis les plus anciennement inactives. */
+/** Parcours en retard d'abord, puis inscriptions jamais commencées et les plus anciennement inactives. */
 export function toRemind<T extends Row>(rows: readonly T[], now: Date): T[] {
   const limit = now.getTime() - INACTIVE_AFTER_DAYS * 86_400_000;
   const time = (r: Row) => (r.tracking.lastActivityAt ? Date.parse(r.tracking.lastActivityAt) : 0);
   return rows
-    .filter((r) => r.tracking.status === "not_started" || (r.tracking.status === "in_progress" && time(r) < limit))
-    .sort((a, b) => time(a) - time(b));
+    .filter((r) => r.deadline?.state === "overdue" || r.tracking.status === "not_started" || (r.tracking.status === "in_progress" && time(r) < limit))
+    .sort((a, b) => Number(b.deadline?.state === "overdue") - Number(a.deadline?.state === "overdue") || time(a) - time(b));
 }
 
 export type CourseStat = { id: string; title: string; enrolled: number; completed: number; rate: number };

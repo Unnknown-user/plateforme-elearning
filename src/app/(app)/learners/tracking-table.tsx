@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Award, ChevronDown, Plus, Search } from "lucide-react";
 import { addCoursesToLearner } from "./actions";
-import { ProgressBar, TrackingBadge } from "@/components/course-ui";
+import { ProgressBar, TrackingBadge, DeadlineBadge } from "@/components/course-ui";
+import type { Deadline } from "@/lib/deadlines";
 import { initials } from "@/lib/branding";
 import { filterLearners } from "@/lib/learner-search";
 import type { TrackingStatus } from "@/lib/tracking";
@@ -31,6 +32,7 @@ export type PersonTracking = {
     quiz: string;
     lastActivity: string;
     attestationHref: string | null;
+    deadline: Deadline;
   }[];
 };
 
@@ -185,6 +187,9 @@ export function TrackingTable({ people, courses }: { people: PersonTracking[]; c
                           <td className="px-4 py-3 font-medium text-zinc-900">{course.title}</td>
                           <td className="px-4 py-3">
                             <TrackingBadge status={course.status} />
+                            <span className="mt-1 block">
+                              <DeadlineBadge deadline={course.deadline} />
+                            </span>
                           </td>
                           <td className="w-40 px-4 py-3">
                             <ProgressBar percent={course.percent} status={course.status} />

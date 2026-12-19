@@ -1,5 +1,5 @@
 import { BarChart3, BellRing, CheckCircle2, Users } from "lucide-react";
-import { ProgressBar, StatCard, TrackingBadge } from "@/components/course-ui";
+import { DeadlineBadge, ProgressBar, StatCard, TrackingBadge } from "@/components/course-ui";
 import { Card, PageHeader } from "@/components/page-header";
 import { TeamNotice } from "@/components/team-notice";
 import { initials } from "@/lib/branding";
@@ -24,7 +24,7 @@ export default async function TeamPage() {
   const user = await requireUser();
   const team = await loadTeamProgress(user);
 
-  const rows = team.flatMap((m) => m.courses.map((c) => ({ learner: { id: m.id }, course: { id: c.courseId, title: c.title }, tracking: c.tracking })));
+  const rows = team.flatMap((m) => m.courses.map((c) => ({ learner: { id: m.id }, course: { id: c.courseId, title: c.title }, tracking: c.tracking, deadline: c.deadline })));
   const completed = rows.filter((r) => r.tracking.status === "completed").length;
   const reminders = toRemind(rows, new Date());
   const average = rows.length ? Math.round(rows.reduce((sum, r) => sum + r.tracking.percent, 0) / rows.length) : 0;
@@ -88,6 +88,7 @@ export default async function TeamPage() {
                           <li key={c.courseId} className="flex flex-wrap items-center gap-3 py-2.5">
                             <span className="min-w-0 flex-1 truncate font-medium text-zinc-900">{c.title}</span>
                             <TrackingBadge status={c.tracking.status} />
+                            <DeadlineBadge deadline={c.deadline} />
                             <span className="w-32">
                               <ProgressBar percent={c.tracking.percent} status={c.tracking.status} />
                             </span>

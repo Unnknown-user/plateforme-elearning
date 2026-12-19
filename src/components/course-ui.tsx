@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { BookOpen, Clock, FileText, Layers, PlayCircle, Type } from "lucide-react";
 import { formatDuration, parseVideoUrl } from "@/lib/content";
+import { deadlineLabel, type Deadline } from "@/lib/deadlines";
 import type { ContentRow, CourseStatus, CourseSummary } from "@/lib/courses";
 import { STATUS_LABELS, type TrackingStatus } from "@/lib/tracking";
 
@@ -170,6 +171,13 @@ export function TrackingBadge({ status }: { status: TrackingStatus }) {
       {STATUS_LABELS[status]}
     </span>
   );
+}
+
+/** Échéance d'un parcours non terminé (rien s'il n'a pas de date limite). */
+export function DeadlineBadge({ deadline }: { deadline: Deadline }) {
+  if (!deadline) return null;
+  const style = { ok: "bg-zinc-100 text-zinc-700", soon: "bg-amber-100 text-amber-900", overdue: "bg-red-100 text-red-800" }[deadline.state];
+  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${style}`}>{deadlineLabel(deadline)}</span>;
 }
 
 export function ProgressBar({ percent, status }: { percent: number; status: TrackingStatus }) {

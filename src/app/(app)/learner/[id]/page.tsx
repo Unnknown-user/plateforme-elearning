@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Award, Check, Clock, Download, Target } from "lucide-react";
-import { ContentView, ProgressBar, TrackingBadge } from "@/components/course-ui";
+import { ContentView, ProgressBar, TrackingBadge, DeadlineBadge } from "@/components/course-ui";
 import { Card } from "@/components/page-header";
 import { QuizCard } from "@/components/quiz-card";
 import { TimeTracker } from "@/components/time-tracker";
@@ -29,7 +29,8 @@ export default async function LearnerCoursePage({ params }: { params: Promise<{ 
   const backHref = isLearner ? "/learner" : `/courses/${course.id}`;
 
   // Suivi personnel : uniquement pour un apprenant (le formateur est en simple aperçu).
-  const tracking = isLearner ? (await loadTracking({ learnerId: user.id, courseId: course.id })).rows[0]?.tracking : undefined;
+  const row = isLearner ? (await loadTracking({ learnerId: user.id, courseId: course.id })).rows[0] : undefined;
+  const tracking = row?.tracking;
   const done = isLearner
     ? await getMyCompletedContentIds(user.id, course.modules.flatMap((m) => m.contents.map((c) => c.id)))
     : new Set<string>();
@@ -61,6 +62,7 @@ export default async function LearnerCoursePage({ params }: { params: Promise<{ 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <TrackingBadge status={tracking.status} />
+              <DeadlineBadge deadline={row?.deadline ?? null} />
               <span className="text-sm text-zinc-600">
                 {tracking.doneContents}/{tracking.totalContents} contenus terminés
                 {tracking.totalQuizzes > 0 ? ` · ${tracking.passedQuizzes}/${tracking.totalQuizzes} quiz réussi${tracking.passedQuizzes > 1 ? "s" : ""}` : ""}

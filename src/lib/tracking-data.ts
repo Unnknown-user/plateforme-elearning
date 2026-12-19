@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { buildTracking, type CourseTracking } from "@/lib/tracking";
 import { sortByFamilyName } from "@/lib/learner-search";
+import { computeDeadline, type Deadline } from "@/lib/deadlines";
 
 export type TrackedCourse = {
   id: string;
@@ -13,7 +14,7 @@ export type TrackedCourse = {
   quizzes: { id: string; title: string }[];
 };
 export type TrackedLearner = { id: string; fullName: string; lastName: string | null };
-export type TrackingRow = { learner: TrackedLearner; course: TrackedCourse; tracking: CourseTracking };
+export type TrackingRow = { learner: TrackedLearner; course: TrackedCourse; tracking: CourseTracking; deadline: Deadline };
 export type AttemptDetail = {
   learnerId: string;
   quizId: string;
@@ -119,15 +120,23 @@ export async function loadTracking(options: { learnerId?: string; courseId?: str
   const enrollmentRows = (enrollmentData ?? []) as { learner_id: string; course_id: string }[];
   const enrolled = new Set(enrollmentRows.map((e) => `${e.learner_id}:${e.course_id}`));
 
+  // Dates limites (lues à part : sans la migration 0018, le suivi reste disponible, sans échéances).
+  const [{ data: dueRows }, { data: dateRows }] = await Promise.all([
+    supabase.from("courses").select("id, due_days, due_set_at").not("due_days", "is", null).returns<{ id: string; due_days: number; due_set_at: string | null }[]>(),
+    supabase.rpc("enrollment_dates"),
+  ]);
+  const dues = new Map((dueRows ?? []).map((d) => [d.id, d]));
+  const enrolledAt = new Map(
+    ((dateRows ?? []) as { course_id: string; learner_id: string; enrolled_at: string }[]).map((d) => [`${d.learner_id}:${d.course_id}`, d.enrolled_at]),
+  );
+  const now = new Date();
+
   const rows: TrackingRow[] = [];
   for (const learner of learners) {
     for (const course of courses) {
       if (!enrolled.has(`${learner.id}:${course.id}`)) continue;
       const time = timeRows.find((t) => t.learner_id === learner.id && t.course_id === course.id);
-      rows.push({
-        learner,
-        course,
-        tracking: buildTracking({
+      const tracking = buildTracking({
           structure: { contentIds: course.contentIds, quizIds: course.quizzes.map((q) => q.id) },
           completions: completionRows
             .filter((c) => c.learner_id === learner.id)
@@ -138,7 +147,21 @@ export async function loadTracking(options: { learnerId?: string; courseId?: str
           timeSeconds: time?.seconds ?? 0,
           timeFirstSeenAt: time?.first_seen_at ?? null,
           timeLastSeenAt: time?.last_seen_at ?? null,
-        }),
+      });
+      const due = dues.get(course.id);
+      rows.push({
+        learner,
+        course,
+        tracking,
+        deadline: computeDeadline(
+          {
+            dueDays: due?.due_days ?? null,
+            dueSetAt: due?.due_set_at ?? null,
+            enrolledAt: enrolledAt.get(`${learner.id}:${course.id}`) ?? null,
+            completed: tracking.status === "completed",
+          },
+          now,
+        ),
       });
     }
   }

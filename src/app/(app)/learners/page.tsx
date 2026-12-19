@@ -39,7 +39,8 @@ export default async function LearnersPage() {
       percent: group?.percent ?? 0,
       time: formatSeconds(group?.timeSeconds ?? 0),
       lastActivity: formatDateFr(group?.lastActivityAt ?? null),
-      courses: (group?.rows ?? []).map(({ course, tracking: t }) => ({
+      courses: (group?.rows ?? []).map(({ course, tracking: t, deadline }) => ({
+        deadline,
         id: course.id,
         title: course.title,
         status: t.status,

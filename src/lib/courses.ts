@@ -53,6 +53,13 @@ export async function getCourse(id: string): Promise<CourseDetail | null> {
   return data;
 }
 
+/** Lu à part : une base sans la migration 0018 n'empêche pas d'afficher le parcours. */
+export async function getCourseDueDays(id: string): Promise<number | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("courses").select("due_days").eq("id", id).maybeSingle<{ due_days: number | null }>();
+  return data?.due_days ?? null;
+}
+
 /** Liens temporaires (1 h) vers les PDF d'un parcours, indexés par chemin de fichier. */
 export async function signedPdfUrls(course: CourseDetail): Promise<Record<string, string>> {
   const paths = course.modules.flatMap((m) => m.contents.flatMap((c) => (c.file_path ? [c.file_path] : [])));

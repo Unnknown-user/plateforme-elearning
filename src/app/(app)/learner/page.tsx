@@ -8,17 +8,22 @@ import { TeamNotice } from "@/components/team-notice";
 import { requireUser } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { activeReminders } from "@/lib/team";
-import { listTeamMembers } from "@/lib/team-data";
+import { loadTeamProgress } from "@/lib/team-data";
+import { deadlineLabel } from "@/lib/deadlines";
 import { loadTracking } from "@/lib/tracking-data";
 
 export default async function LearnerPage() {
   const user = await requireUser("course:take");
   // La base ne renvoie que les parcours publiés de l'organisme de l'apprenant, et ses propres traces.
-  const [courses, tracking, team] = await Promise.all([listCourses(), loadTracking({ learnerId: user.id }), listTeamMembers(user)]);
+  const [courses, tracking, team] = await Promise.all([listCourses(), loadTracking({ learnerId: user.id }), loadTeamProgress(user)]);
   const progressByCourse = new Map(tracking.rows.map((r) => [r.course.id, r.tracking]));
   const firstName = user.fullName.split(" ")[0];
   const resume = nextCourse(tracking.rows);
   const { newCourses, documents } = learnerNotices(tracking.rows);
+
+  // Échéances proches ou dépassées (rappel automatique).
+  const dueSoon = tracking.rows.filter((r) => r.deadline && r.deadline.state !== "ok");
+  const noticeCount = newCourses.length + documents.length + dueSoon.length;
 
   // Relances d'un manager : la base ne renvoie que celles de l'apprenant connecté.
   const supabase = await createClient();
@@ -39,12 +44,22 @@ export default async function LearnerPage() {
     <>
       <PageHeader title={`Bonjour ${firstName} 👋`} description="Retrouvez ici les formations de votre organisme." />
       <TeamNotice members={team} />
-      {newCourses.length + documents.length + reminders.length > 0 && (
+      {noticeCount + reminders.length > 0 && (
         <Card className="mb-8">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-zinc-900">
-            <Bell className="h-5 w-5 text-[var(--brand)]" aria-hidden /> Notifications ({newCourses.length + documents.length + reminders.length})
+            <Bell className="h-5 w-5 text-[var(--brand)]" aria-hidden /> Notifications ({noticeCount + reminders.length})
           </h2>
           <ul className="mt-3 divide-y divide-zinc-100 text-sm text-zinc-900">
+            {dueSoon.map((r) => (
+              <li key={`due-${r.course.id}`} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <span className={r.deadline!.state === "overdue" ? "text-red-800" : undefined}>
+                  <strong>{r.course.title}</strong> : {deadlineLabel(r.deadline)}
+                </span>
+                <Link href={`/learner/${r.course.id}`} className="font-medium text-[var(--brand)] underline">
+                  {r.tracking.status === "not_started" ? "Commencer" : "Reprendre"}
+                </Link>
+              </li>
+            ))}
             {reminders.map((r) => (
               <li key={`reminder-${r.courseId}`} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <span>

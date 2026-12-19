@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, BarChart3, BellRing, CheckCircle2, Circle, GraduationCap, Plus, UserPlus, Users } from "lucide-react";
-import { ProgressBar, StatCard, TrackingBadge } from "@/components/course-ui";
+import { DeadlineBadge, ProgressBar, StatCard, TrackingBadge } from "@/components/course-ui";
 import { Card, PageHeader } from "@/components/page-header";
 import { DEFAULT_PRIMARY_COLOR, initials } from "@/lib/branding";
 import { completionRate, courseStats, INACTIVE_AFTER_DAYS, setupSteps, toRemind } from "@/lib/dashboard";
@@ -10,7 +10,7 @@ import { formatFamilyFirst } from "@/lib/learner-search";
 import { can } from "@/lib/permissions";
 import { TeamNotice } from "@/components/team-notice";
 import { requireUser } from "@/lib/session";
-import { listTeamMembers } from "@/lib/team-data";
+import { loadTeamProgress } from "@/lib/team-data";
 import { formatDateFr } from "@/lib/tracking";
 import { loadTracking } from "@/lib/tracking-data";
 
@@ -21,7 +21,7 @@ export default async function DashboardPage() {
   const user = await requireUser();
   if (!can(user.role, "learners:view")) redirect("/learner");
 
-  const [tracking, team] = await Promise.all([loadTracking(), listTeamMembers(user)]);
+  const [tracking, team] = await Promise.all([loadTracking(), loadTeamProgress(user)]);
   const { courses } = tracking;
   // Un compte désactivé n'est plus à relancer ni à compter.
   const inactive = await deactivatedIds(tracking.learners.map((l) => l.id));
@@ -82,9 +82,9 @@ export default async function DashboardPage() {
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
           <h2 className="font-semibold text-zinc-900">À relancer</h2>
-          <p className="mt-1 text-sm text-zinc-600">Pas commencé, ou aucune activité depuis {INACTIVE_AFTER_DAYS} jours.</p>
+          <p className="mt-1 text-sm text-zinc-600">En retard, pas commencé, ou aucune activité depuis {INACTIVE_AFTER_DAYS} jours.</p>
           <ul className="mt-4 divide-y divide-zinc-100">
-            {reminders.slice(0, REMIND_SHOWN).map(({ learner, course, tracking }) => (
+            {reminders.slice(0, REMIND_SHOWN).map(({ learner, course, tracking, deadline }) => (
               <li key={`${learner.id}-${course.id}`} className="flex items-center gap-3 py-3">
                 <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--brand)_14%,white)] text-xs font-semibold text-zinc-900">
                   {initials(learner.fullName)}
@@ -94,7 +94,7 @@ export default async function DashboardPage() {
                   <span className="block truncate text-zinc-600">{course.title}</span>
                 </span>
                 <span className="text-right text-xs text-zinc-600">
-                  <TrackingBadge status={tracking.status} />
+                  <TrackingBadge status={tracking.status} /> <DeadlineBadge deadline={deadline} />
                   {tracking.lastActivityAt && <span className="mt-1 block">vu le {formatDateFr(tracking.lastActivityAt)}</span>}
                 </span>
               </li>
