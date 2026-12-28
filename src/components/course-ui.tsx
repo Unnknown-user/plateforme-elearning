@@ -44,7 +44,7 @@ export function StatCard({
   tone: keyof typeof TONES;
 }) {
   return (
-    <div className={`flex items-center gap-4 rounded-2xl p-5 shadow-md ${TONES[tone]}`}>
+    <div className={`flex h-full items-center gap-4 rounded-2xl p-5 shadow-md ${TONES[tone]}`}>
       <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/20">{icon}</span>
       <div>
         <p className="text-3xl font-semibold leading-none">{value}</p>

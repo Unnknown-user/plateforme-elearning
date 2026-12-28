@@ -38,6 +38,23 @@ export function courseStats(rows: readonly Row[]): CourseStat[] {
     .sort((a, b) => b.enrolled - a.enrolled || a.title.localeCompare(b.title, "fr"));
 }
 
+export type CourseBreakdown = { id: string; title: string; total: number; completed: number; inProgress: number; notStarted: number; overdue: number };
+
+/** Répartition des états par parcours ; les parcours avec le plus de retards d'abord, puis les plus suivis. */
+export function courseBreakdown(rows: readonly Pick<Row, "course" | "tracking" | "deadline">[]): CourseBreakdown[] {
+  const byCourse = new Map<string, CourseBreakdown>();
+  for (const { course, tracking, deadline } of rows) {
+    const item = byCourse.get(course.id) ?? { id: course.id, title: course.title, total: 0, completed: 0, inProgress: 0, notStarted: 0, overdue: 0 };
+    item.total++;
+    if (tracking.status === "completed") item.completed++;
+    else if (tracking.status === "in_progress") item.inProgress++;
+    else item.notStarted++;
+    if (deadline?.state === "overdue") item.overdue++;
+    byCourse.set(course.id, item);
+  }
+  return [...byCourse.values()].sort((a, b) => b.overdue - a.overdue || b.total - a.total || a.title.localeCompare(b.title, "fr"));
+}
+
 /** La formation à proposer à l'apprenant : la dernière entamée, sinon la première à commencer. */
 export function nextCourse<T extends Row>(rows: readonly T[]): T | null {
   const started = rows

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { activeReminders, coursesToRemind, describeJob, newTeamMembers } from "./team";
+import { donutShares } from "@/components/donut-chart";
+import { activeReminders, coursesToRemind, describeJob, groupByCourse, newTeamMembers } from "./team";
 
 const now = new Date("2026-12-10T10:00:00Z");
 const member = (id: string, assignedAt: string | null) => ({ id, assignedAt });
@@ -52,5 +53,39 @@ describe("fonction et service", () => {
     expect(describeJob({ jobTitle: "Comptable", department: "Finance" })).toBe("Comptable · Finance");
     expect(describeJob({ jobTitle: null, department: "Finance" })).toBe("Finance");
     expect(describeJob({ jobTitle: null, department: null })).toBe("");
+  });
+});
+
+describe("vue par formation", () => {
+  const course = (courseId: string, title: string, status: "not_started" | "in_progress" | "completed", overdue = false) => ({
+    courseId, title, status, deadline: overdue ? { state: "overdue" } : null,
+  });
+  const team = [
+    { id: "lea", courses: [course("cyber", "Cybersécurité", "completed"), course("acc", "Accueil", "in_progress")] },
+    { id: "thomas", courses: [course("cyber", "Cybersécurité", "in_progress", true)] },
+    { id: "camille", courses: [course("cyber", "Cybersécurité", "not_started")] },
+  ];
+
+  it("regroupe les personnes par parcours, parcours triés par titre", () => {
+    const groups = groupByCourse(team);
+    expect(groups.map((g) => g.title)).toEqual(["Accueil", "Cybersécurité"]);
+    expect(groups[1]!.rows).toHaveLength(3);
+  });
+
+  it("compte les états et met les retards en premier, les terminés en dernier", () => {
+    const cyber = groupByCourse(team)[1]!;
+    expect(cyber.counts).toEqual({ completed: 1, inProgress: 1, notStarted: 1, overdue: 1 });
+    expect(cyber.rows.map((r) => r.member.id)).toEqual(["thomas", "camille", "lea"]);
+  });
+
+  it("ne renvoie rien pour une équipe sans parcours", () => {
+    expect(groupByCourse([{ id: "x", courses: [] }])).toEqual([]);
+  });
+});
+
+describe("anneaux", () => {
+  it("répartit en pourcentages du total, sans diviser par zéro", () => {
+    expect(donutShares([1, 1, 2])).toEqual([25, 25, 50]);
+    expect(donutShares([0, 0])).toEqual([0, 0]);
   });
 });

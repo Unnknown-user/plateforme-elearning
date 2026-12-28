@@ -62,3 +62,40 @@ export function activeReminders(
 export function describeJob(member: { jobTitle: string | null; department: string | null }): string {
   return [member.jobTitle, member.department].filter(Boolean).join(" · ");
 }
+
+type GroupableCourse = { courseId: string; title: string; status: "not_started" | "in_progress" | "completed"; deadline: { state: string } | null };
+
+export type CourseGroup<M, C> = {
+  courseId: string;
+  title: string;
+  rows: { member: M; course: C }[];
+  counts: { completed: number; inProgress: number; notStarted: number; overdue: number };
+};
+
+/**
+ * Vue « par formation » : pour chaque parcours suivi dans l'équipe, une ligne par personne.
+ * Dans un parcours, les personnes en retard viennent d'abord, puis celles à faire, les terminées en dernier.
+ * Les parcours sont triés par titre.
+ */
+export function groupByCourse<M extends { id: string; courses: readonly GroupableCourse[] }>(members: readonly M[]): CourseGroup<M, M["courses"][number]>[] {
+  type C = M["courses"][number];
+  const groups = new Map<string, CourseGroup<M, C>>();
+  for (const member of members) {
+    for (const course of member.courses) {
+      let group = groups.get(course.courseId);
+      if (!group) {
+        group = { courseId: course.courseId, title: course.title, rows: [], counts: { completed: 0, inProgress: 0, notStarted: 0, overdue: 0 } };
+        groups.set(course.courseId, group);
+      }
+      group.rows.push({ member, course });
+      if (course.status === "completed") group.counts.completed++;
+      else if (course.status === "in_progress") group.counts.inProgress++;
+      else group.counts.notStarted++;
+      if (course.deadline?.state === "overdue") group.counts.overdue++;
+    }
+  }
+  const rank = (c: GroupableCourse) => (c.deadline?.state === "overdue" ? 0 : c.status === "completed" ? 2 : 1);
+  return [...groups.values()]
+    .map((g) => ({ ...g, rows: g.rows.toSorted((a, b) => rank(a.course) - rank(b.course)) }))
+    .toSorted((a, b) => a.title.localeCompare(b.title, "fr"));
+}

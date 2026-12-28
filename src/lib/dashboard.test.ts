@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Deadline } from "./deadlines";
-import { completionRate, courseStats, nextCourse, setupSteps, toRemind } from "./dashboard";
+import { completionRate, courseBreakdown, courseStats, nextCourse, setupSteps, toRemind } from "./dashboard";
 import type { TrackingStatus } from "./tracking";
 
 const row = (learner: string, course: string, status: TrackingStatus, lastActivityAt: string | null = null) => ({
@@ -83,5 +83,22 @@ describe("à relancer : retards", () => {
     });
     const list = [row("jamais", "not_started", null), row("retard", "in_progress", late), row("actif", "in_progress", null)];
     expect(toRemind(list, now).map((r) => r.learner.id)).toEqual(["retard", "jamais"]);
+  });
+});
+
+describe("répartition par parcours", () => {
+  const late: Deadline = { dueOn: "2026-12-01", daysLeft: -3, state: "overdue" };
+  const r = (course: string, status: TrackingStatus, deadline: Deadline = null) => ({ ...row("x", course, status), deadline });
+
+  it("compte les états et met les parcours en retard en premier", () => {
+    const list = [r("Accueil", "completed"), r("Accueil", "in_progress"), r("Cyber", "not_started", late), r("Cyber", "in_progress")];
+    const result = courseBreakdown(list);
+    expect(result.map((c) => c.id)).toEqual(["Cyber", "Accueil"]);
+    expect(result[0]).toMatchObject({ total: 2, completed: 0, inProgress: 1, notStarted: 1, overdue: 1 });
+    expect(result[1]).toMatchObject({ total: 2, completed: 1, inProgress: 1, notStarted: 0, overdue: 0 });
+  });
+
+  it("ne renvoie rien sans inscription", () => {
+    expect(courseBreakdown([])).toEqual([]);
   });
 });

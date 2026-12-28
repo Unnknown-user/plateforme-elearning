@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, BarChart3, BellRing, CheckCircle2, Circle, GraduationCap, Plus, UserPlus, Users } from "lucide-react";
-import { DeadlineBadge, ProgressBar, StatCard, TrackingBadge } from "@/components/course-ui";
+import { DeadlineBadge, TrackingBadge } from "@/components/course-ui";
+import { StatPanels, type StatPanel } from "./stat-panels";
 import { Card, PageHeader } from "@/components/page-header";
+import { ProgressDonuts } from "@/components/progress-donuts";
 import { DEFAULT_PRIMARY_COLOR, initials } from "@/lib/branding";
-import { completionRate, courseStats, INACTIVE_AFTER_DAYS, setupSteps, toRemind } from "@/lib/dashboard";
+import { completionRate, courseBreakdown, INACTIVE_AFTER_DAYS, setupSteps, toRemind } from "@/lib/dashboard";
 import { deactivatedIds } from "@/lib/deactivated";
 import { formatFamilyFirst } from "@/lib/learner-search";
 import { can } from "@/lib/permissions";
@@ -28,7 +30,6 @@ export default async function DashboardPage() {
   const rows = tracking.rows.filter((r) => !inactive.has(r.learner.id));
   const learners = tracking.learners.filter((l) => !inactive.has(l.id));
   const reminders = toRemind(rows, new Date());
-  const stats = courseStats(rows);
   const isAdmin = can(user.role, "organization:manage");
   const steps = setupSteps({
     branded: Boolean(user.organization.logoUrl) || user.organization.primaryColor.toLowerCase() !== DEFAULT_PRIMARY_COLOR,
@@ -37,6 +38,144 @@ export default async function DashboardPage() {
     enrollments: rows.length,
   });
   const remaining = steps.filter((s) => !s.done).length;
+
+  const breakdown = courseBreakdown(rows);
+  const completedByCourse = breakdown
+    .filter((c) => c.completed > 0)
+    .map((c) => ({ ...c, people: rows.filter((r) => r.course.id === c.id && r.tracking.status === "completed").map((r) => r.learner) }));
+  const detailTitle = "font-semibold text-zinc-900";
+
+  const items: StatPanel[] = [
+    {
+      id: "completion",
+      tone: "emerald",
+      icon: <BarChart3 className="h-6 w-6" aria-hidden />,
+      label: "Taux de complétion",
+      value: `${completionRate(rows)} %`,
+      panel: (
+        <Card>
+          <h2 className={detailTitle}>Parcours terminés</h2>
+          <p className="mt-1 text-sm text-zinc-600">{rows.filter((r) => r.tracking.status === "completed").length} sur {rows.length} parcours attribués, par formation.</p>
+          {completedByCourse.length === 0 ? (
+            <p className="py-6 text-center text-sm text-zinc-600">Aucun parcours terminé pour le moment.</p>
+          ) : (
+            <ul className="mt-4 divide-y divide-zinc-100">
+              {completedByCourse.map((course) => (
+                <li key={course.id} className="py-3 text-sm">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <Link href={`/courses/${course.id}`} className="font-medium text-zinc-900 hover:underline">
+                      {course.title}
+                    </Link>
+                    <span className="text-zinc-600">
+                      {course.completed}/{course.total} terminé{course.completed > 1 ? "s" : ""}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-zinc-700">
+                    {course.people.map((p) => formatFamilyFirst(p.fullName, p.lastName)).join(" · ")}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      ),
+    },
+    {
+      id: "learners",
+      tone: "brand",
+      icon: <Users className="h-6 w-6" aria-hidden />,
+      label: "Apprenants",
+      value: learners.length,
+      panel: (
+        <Card>
+          <h2 className={detailTitle}>Apprenants</h2>
+          <ul className="mt-4 divide-y divide-zinc-100">
+            {learners.map((learner) => {
+              const mine = rows.filter((r) => r.learner.id === learner.id);
+              const done = mine.filter((r) => r.tracking.status === "completed").length;
+              return (
+                <li key={learner.id} className="flex items-center gap-3 py-2.5 text-sm">
+                  <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--brand)_14%,white)] text-xs font-semibold text-zinc-900">
+                    {initials(learner.fullName)}
+                  </span>
+                  <span className="min-w-0 flex-1 font-medium text-zinc-900">{formatFamilyFirst(learner.fullName, learner.lastName)}</span>
+                  <span className="text-zinc-600">{mine.length === 0 ? "Aucun parcours" : `${done}/${mine.length} terminé${done > 1 ? "s" : ""}`}</span>
+                </li>
+              );
+            })}
+            {learners.length === 0 && <li className="py-6 text-center text-sm text-zinc-600">Aucun apprenant pour le moment.</li>}
+          </ul>
+          <Link href="/learners" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-zinc-900 hover:underline">
+            Voir le suivi détaillé <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </Card>
+      ),
+    },
+    {
+      id: "courses",
+      tone: "violet",
+      icon: <GraduationCap className="h-6 w-6" aria-hidden />,
+      label: "Parcours publiés",
+      value: courses.length,
+      panel: (
+        <Card>
+          <h2 className={detailTitle}>Parcours publiés</h2>
+          <ul className="mt-4 divide-y divide-zinc-100">
+            {courses.map((course) => {
+              const stat = breakdown.find((b) => b.id === course.id);
+              return (
+                <li key={course.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5 text-sm">
+                  <Link href={`/courses/${course.id}`} className="font-medium text-zinc-900 hover:underline">
+                    {course.title}
+                  </Link>
+                  <span className="text-zinc-600">
+                    {stat ? `${stat.total} inscrit${stat.total > 1 ? "s" : ""} · ${stat.completed} terminé${stat.completed > 1 ? "s" : ""}` : "Aucun inscrit"}
+                  </span>
+                </li>
+              );
+            })}
+            {courses.length === 0 && <li className="py-6 text-center text-sm text-zinc-600">Aucun parcours publié.</li>}
+          </ul>
+        </Card>
+      ),
+    },
+    {
+      id: "remind",
+      tone: "amber",
+      icon: <BellRing className="h-6 w-6" aria-hidden />,
+      label: "À relancer",
+      value: reminders.length,
+      panel: (
+      <Card>
+        <h2 className="font-semibold text-zinc-900">À relancer</h2>
+        <p className="mt-1 text-sm text-zinc-600">En retard, pas commencé, ou aucune activité depuis {INACTIVE_AFTER_DAYS} jours.</p>
+        <ul className="mt-4 divide-y divide-zinc-100">
+          {reminders.slice(0, REMIND_SHOWN).map(({ learner, course, tracking, deadline }) => (
+            <li key={`${learner.id}-${course.id}`} className="flex items-center gap-3 py-3">
+              <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--brand)_14%,white)] text-xs font-semibold text-zinc-900">
+                {initials(learner.fullName)}
+              </span>
+              <span className="min-w-0 flex-1 text-sm">
+                <span className="block font-medium text-zinc-900">{formatFamilyFirst(learner.fullName, learner.lastName)}</span>
+                <span className="block text-zinc-600">{course.title}</span>
+              </span>
+              <span className="text-right text-xs text-zinc-600">
+                <TrackingBadge status={tracking.status} /> <DeadlineBadge deadline={deadline} />
+                {tracking.lastActivityAt && <span className="mt-1 block">vu le {formatDateFr(tracking.lastActivityAt)}</span>}
+              </span>
+            </li>
+          ))}
+          {reminders.length === 0 && <li className="py-6 text-center text-sm text-zinc-600">Personne à relancer. Bravo !</li>}
+        </ul>
+        {reminders.length > REMIND_SHOWN && (
+          <Link href="/learners" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-zinc-900 hover:underline">
+            Voir tout le suivi ({reminders.length}) <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        )}
+      </Card>
+      ),
+    },
+  ];
 
   return (
     <>
@@ -72,62 +211,10 @@ export default async function DashboardPage() {
         </Card>
       )}
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard tone="emerald" icon={<BarChart3 className="h-6 w-6" aria-hidden />} label="Taux de complétion" value={`${completionRate(rows)} %`} />
-        <StatCard tone="brand" icon={<Users className="h-6 w-6" aria-hidden />} label="Apprenants" value={learners.length} />
-        <StatCard tone="violet" icon={<GraduationCap className="h-6 w-6" aria-hidden />} label="Parcours publiés" value={courses.length} />
-        <StatCard tone="amber" icon={<BellRing className="h-6 w-6" aria-hidden />} label="À relancer" value={reminders.length} />
-      </div>
+      <StatPanels items={items} />
 
-      <div className="grid gap-6 xl:grid-cols-2">
-        <Card>
-          <h2 className="font-semibold text-zinc-900">À relancer</h2>
-          <p className="mt-1 text-sm text-zinc-600">En retard, pas commencé, ou aucune activité depuis {INACTIVE_AFTER_DAYS} jours.</p>
-          <ul className="mt-4 divide-y divide-zinc-100">
-            {reminders.slice(0, REMIND_SHOWN).map(({ learner, course, tracking, deadline }) => (
-              <li key={`${learner.id}-${course.id}`} className="flex items-center gap-3 py-3">
-                <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--brand)_14%,white)] text-xs font-semibold text-zinc-900">
-                  {initials(learner.fullName)}
-                </span>
-                <span className="min-w-0 flex-1 text-sm">
-                  <span className="block font-medium text-zinc-900">{formatFamilyFirst(learner.fullName, learner.lastName)}</span>
-                  <span className="block truncate text-zinc-600">{course.title}</span>
-                </span>
-                <span className="text-right text-xs text-zinc-600">
-                  <TrackingBadge status={tracking.status} /> <DeadlineBadge deadline={deadline} />
-                  {tracking.lastActivityAt && <span className="mt-1 block">vu le {formatDateFr(tracking.lastActivityAt)}</span>}
-                </span>
-              </li>
-            ))}
-            {reminders.length === 0 && <li className="py-6 text-center text-sm text-zinc-600">Personne à relancer. Bravo !</li>}
-          </ul>
-          {reminders.length > REMIND_SHOWN && (
-            <Link href="/learners" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-zinc-900 hover:underline">
-              Voir tout le suivi ({reminders.length}) <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-          )}
-        </Card>
+      <ProgressDonuts rows={rows} subject="dans l'organisme" courses={courseBreakdown(rows)} courseHref={(id) => `/courses/${id}`} />
 
-        <Card>
-          <h2 className="font-semibold text-zinc-900">Parcours les plus suivis</h2>
-          <ul className="mt-4 space-y-5">
-            {stats.slice(0, 5).map((course) => (
-              <li key={course.id}>
-                <div className="mb-1.5 flex justify-between gap-3 text-sm">
-                  <Link href={`/courses/${course.id}`} className="min-w-0 truncate font-medium text-zinc-900 hover:underline">
-                    {course.title}
-                  </Link>
-                  <span className="shrink-0 text-zinc-600">
-                    {course.completed}/{course.enrolled} terminé{course.completed > 1 ? "s" : ""}
-                  </span>
-                </div>
-                <ProgressBar percent={course.rate} status={course.rate === 100 ? "completed" : "in_progress"} />
-              </li>
-            ))}
-            {stats.length === 0 && <li className="py-6 text-center text-sm text-zinc-600">Aucune inscription pour le moment.</li>}
-          </ul>
-        </Card>
-      </div>
     </>
   );
 }
