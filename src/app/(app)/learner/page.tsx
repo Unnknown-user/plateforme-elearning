@@ -5,6 +5,8 @@ import { Card, PageHeader } from "@/components/page-header";
 import { listCourses, loadCoverUrls } from "@/lib/courses";
 import { learnerNotices, nextCourse } from "@/lib/dashboard";
 import { TeamNotice } from "@/components/team-notice";
+import { WelcomeBanner } from "@/components/welcome-banner";
+import { getWhiteLabel } from "@/lib/white-label";
 import { requireUser } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { activeReminders } from "@/lib/team";
@@ -17,6 +19,7 @@ export default async function LearnerPage() {
   // La base ne renvoie que les parcours publiés de l'organisme de l'apprenant, et ses propres traces.
   const [courses, tracking, team] = await Promise.all([listCourses(), loadTracking({ learnerId: user.id }), loadTeamProgress(user)]);
   const covers = await loadCoverUrls(courses.map((c) => c.id));
+  const welcome = await getWhiteLabel(user.organization.id);
   const progressByCourse = new Map(tracking.rows.map((r) => [r.course.id, r.tracking]));
   const firstName = user.fullName.split(" ")[0];
   const resume = nextCourse(tracking.rows);
@@ -44,6 +47,7 @@ export default async function LearnerPage() {
   return (
     <>
       <PageHeader title={`Bonjour ${firstName} 👋`} description="Retrouvez ici les formations de votre organisme." />
+      <WelcomeBanner welcome={welcome} />
       <TeamNotice members={team} />
       {noticeCount + reminders.length > 0 && (
         <Card className="mb-8">

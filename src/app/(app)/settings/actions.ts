@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/session";
 import { LOGO_EXTENSIONS, validateBranding, validateLegal, validateLogo } from "@/lib/branding";
+import { validateSlug, validateWelcome } from "@/lib/white-label-rules";
 
 export type BrandingState = { status: "idle" | "success" | "error"; message: string | null };
 
@@ -57,6 +58,27 @@ export async function updateBranding(_prev: BrandingState, formData: FormData): 
     return { status: "error", message: "Les modifications n'ont pas pu être enregistrées." };
   }
 
+  revalidatePath("/", "layout");
+  return { status: "success", message: "Modifications enregistrées." };
+}
+
+export async function updateWelcome(_prev: BrandingState, formData: FormData): Promise<BrandingState> {
+  const user = await requireUser("organization:manage");
+  const slug = validateSlug(String(formData.get("slug") ?? ""));
+  if (!slug.ok) return { status: "error", message: slug.error };
+  const welcome = validateWelcome({ title: String(formData.get("welcomeTitle") ?? ""), text: String(formData.get("welcomeText") ?? "") });
+  if (!welcome.ok) return { status: "error", message: welcome.error };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("organizations")
+    .update({ slug: slug.value, welcome_title: welcome.value.title, welcome_text: welcome.value.text })
+    .eq("id", user.organization.id)
+    .select("id");
+  if (error?.code === "23505") return { status: "error", message: "Cet identifiant est déjà utilisé par un autre organisme. Choisissez-en un autre." };
+  if (error || !data?.length) {
+    return { status: "error", message: "Les modifications n'ont pas pu être enregistrées. Cette fonction demande que la migration 0022 soit appliquée." };
+  }
   revalidatePath("/", "layout");
   return { status: "success", message: "Modifications enregistrées." };
 }

@@ -5,6 +5,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isDeactivated } from "@/lib/users-rules";
 
 const PUBLIC_PATHS = ["/", "/login", "/invitation"];
+// /login/<identifiant> : page de connexion à l'image d'un organisme.
+const isLoginPath = (path: string) => path === "/login" || path.startsWith("/login/");
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -32,10 +34,10 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   // Un compte désactivé est traité comme un visiteur (sinon : aller-retour sans fin avec /login).
   const active = Boolean(user) && !isDeactivated(user);
-  if (!active && !PUBLIC_PATHS.includes(path)) {
+  if (!active && !PUBLIC_PATHS.includes(path) && !isLoginPath(path)) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
-  if (active && path === "/login") {
+  if (active && isLoginPath(path)) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
   return response;

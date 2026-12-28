@@ -11,6 +11,8 @@ import { deactivatedIds } from "@/lib/deactivated";
 import { formatFamilyFirst } from "@/lib/learner-search";
 import { can } from "@/lib/permissions";
 import { TeamNotice } from "@/components/team-notice";
+import { WelcomeBanner } from "@/components/welcome-banner";
+import { getWhiteLabel } from "@/lib/white-label";
 import { requireUser } from "@/lib/session";
 import { loadTeamProgress } from "@/lib/team-data";
 import { formatDateFr } from "@/lib/tracking";
@@ -29,6 +31,7 @@ export default async function DashboardPage() {
   const inactive = await deactivatedIds(tracking.learners.map((l) => l.id));
   const rows = tracking.rows.filter((r) => !inactive.has(r.learner.id));
   const learners = tracking.learners.filter((l) => !inactive.has(l.id));
+  const welcome = await getWhiteLabel(user.organization.id);
   const reminders = toRemind(rows, new Date());
   const isAdmin = can(user.role, "organization:manage");
   const steps = setupSteps({
@@ -193,6 +196,7 @@ export default async function DashboardPage() {
         </div>
       </div>
 
+      <WelcomeBanner welcome={welcome} />
       <TeamNotice members={team} />
 
       {isAdmin && remaining > 0 && (

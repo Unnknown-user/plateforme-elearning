@@ -4,12 +4,15 @@ import { aiConfigured, getKeyHint } from "@/lib/ai/key-store";
 import { removeAiKey } from "./ai-actions";
 import { AiKeyForm } from "./ai-key-form";
 import { requireUser } from "@/lib/session";
+import { getWhiteLabel } from "@/lib/white-label";
 import { BrandingForm } from "./branding-form";
+import { WelcomeForm } from "./welcome-form";
 
 export default async function SettingsPage() {
   const user = await requireUser("organization:manage");
   const { organization } = user;
   const hint = await getKeyHint(organization.id);
+  const whiteLabel = await getWhiteLabel(organization.id);
 
   return (
     <>
@@ -25,6 +28,9 @@ export default async function SettingsPage() {
         signatoryName={organization.signatoryName}
         signatoryTitle={organization.signatoryTitle}
       />
+      <div className="mt-8 max-w-2xl">
+        <WelcomeForm slug={whiteLabel.slug} title={whiteLabel.welcomeTitle} text={whiteLabel.welcomeText} />
+      </div>
       <div id="ia" className="mt-8 max-w-2xl scroll-mt-6">
         <Card>
           <h2 className="text-lg font-semibold text-zinc-900">Intelligence artificielle</h2>
