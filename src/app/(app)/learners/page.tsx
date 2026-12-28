@@ -1,4 +1,4 @@
-import { Award, BarChart3, CheckCircle2, ClipboardList, Download, Users } from "lucide-react";
+import { Award, BarChart3, CheckCircle2, ClipboardList, Download, Users, MessageSquareText } from "lucide-react";
 import { StatCard } from "@/components/course-ui";
 import { Card, PageHeader } from "@/components/page-header";
 import { groupByLearner } from "@/lib/dashboard";
@@ -69,6 +69,12 @@ export default async function LearnersPage() {
             className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
           >
             <ClipboardList className="h-4 w-4" aria-hidden /> Résultats aux quiz (CSV)
+          </a>
+          <a
+            href="/learners/evaluations"
+            className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
+          >
+            <MessageSquareText className="h-4 w-4" aria-hidden /> Évaluations à chaud
           </a>
         </div>
       </div>

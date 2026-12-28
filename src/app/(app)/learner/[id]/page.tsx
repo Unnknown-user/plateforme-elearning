@@ -8,11 +8,13 @@ import { TimeTracker } from "@/components/time-tracker";
 import { formatDuration } from "@/lib/content";
 import { getCourse, loadCoverUrls, signedPdfUrls } from "@/lib/courses";
 import { can } from "@/lib/permissions";
+import { myEvaluationState } from "@/lib/evaluations";
 import { getMyAttempts, getMyLastRestart, getQuizzesByModule } from "@/lib/quizzes";
 import { requireUser } from "@/lib/session";
 import { formatSeconds } from "@/lib/tracking";
 import { getMyCompletedContentIds, loadTracking } from "@/lib/tracking-data";
 import { toggleContent } from "../actions";
+import { EvaluationForm } from "./evaluation-form";
 
 // Lecture d'un parcours. Accessible aux apprenants (parcours publiés) et, en aperçu, aux formateurs.
 export default async function LearnerCoursePage({ params }: { params: Promise<{ id: string }> }) {
@@ -37,6 +39,7 @@ export default async function LearnerCoursePage({ params }: { params: Promise<{ 
     : new Set<string>();
   // Les quiz ne s'ouvrent qu'une fois tous les contenus terminés (la base le vérifie aussi).
   const locked = isLearner && course.modules.some((m) => m.contents.some((c) => !done.has(c.id)));
+  const evaluation = isLearner && tracking?.status === "completed" ? await myEvaluationState(course.id, user.id) : "unavailable";
   const restartedAt = isLearner ? await getMyLastRestart(user.id, course.id) : null;
 
   return (
@@ -91,6 +94,8 @@ export default async function LearnerCoursePage({ params }: { params: Promise<{ 
           <ProgressBar percent={tracking.percent} status={tracking.status} />
         </Card>
       )}
+
+      {evaluation === "todo" && <EvaluationForm courseId={course.id} />}
 
       {restartedAt && locked && (
         <p role="alert" className="mb-8 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm font-medium text-amber-900">

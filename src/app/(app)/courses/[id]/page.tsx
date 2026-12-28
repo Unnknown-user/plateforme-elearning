@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Clock, Copy, Eye, EyeOff, Globe, Target, Trash2 } from "lucide-react";
+import { ArrowLeft, Clock, Copy, Eye, EyeOff, Globe, MessageSquareText, Target, Trash2 } from "lucide-react";
 import { ContentView, StatusBadge } from "@/components/course-ui";
 import { Card } from "@/components/page-header";
 import { formatDuration } from "@/lib/content";
@@ -104,6 +104,13 @@ export default async function CourseManagePage({
       <EditCourseForm course={{ ...course, due_days: await getCourseDueDays(course.id) }} hasCover={Boolean(coverUrl)} />
 
       <EnrollmentPanel courseId={course.id} published={published} data={enrollment} />
+
+      <Link
+        href={`/courses/${course.id}/evaluations`}
+        className="mb-6 inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
+      >
+        <MessageSquareText className="h-4 w-4" aria-hidden /> Évaluations à chaud des apprenants
+      </Link>
 
       {(course.description || objectives.length > 0) && (
         <Card className="mb-6 grid gap-6 md:grid-cols-2">
