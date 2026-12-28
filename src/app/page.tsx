@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Award, BarChart3, Check, ChevronDown, FileUp, GraduationCap, Send, ShieldCheck, UserCheck, type LucideIcon } from "lucide-react";
+import { ArrowRight, Award, BarChart3, Check, ChevronDown, GraduationCap, Hammer, Send, Share2, ShieldCheck, UserCheck, type LucideIcon } from "lucide-react";
 import { AssistantScene } from "@/components/landing/assistant-scene";
 import { DeviceShowcase } from "@/components/landing/device-showcase";
 import { DocToCourse } from "@/components/landing/doc-to-course";
@@ -14,8 +14,8 @@ const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "contact@exemple.f
 const demoLink = `mailto:${contactEmail}?subject=${encodeURIComponent("Demande de démonstration")}`;
 
 const NAV = [
-  { href: "#assistant", label: "Assistant IA" },
-  { href: "#comment", label: "Comment ça marche" },
+  { href: "#plateforme", label: "La plateforme" },
+  { href: "#accompagnement", label: "Accompagnement" },
   { href: "#cas-usage", label: "Cas d'usage" },
   { href: "#questions", label: "Questions" },
 ];
@@ -26,16 +26,19 @@ const PAINS: { pain: string; answer: string; icon: LucideIcon; card: string }[] 
   { pain: "«\u00a0En cas de contrôle, je cherche les preuves partout.\u00a0»", answer: "Qui a suivi quoi, quand, avec quel résultat : tout est au même endroit.", icon: ShieldCheck, card: "bg-gradient-to-br from-blue-700 to-indigo-950 text-white" },
 ];
 
-const STEPS: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: FileUp, title: "Vous déposez", text: "Une procédure, un mode opératoire, vos notes. En PDF ou en texte." },
-  { icon: Check, title: "Vous validez", text: "L'IA propose objectifs, modules et quiz. Vous corrigez ce que vous voulez avant de publier." },
-  { icon: BarChart3, title: "Vous suivez", text: "Vos équipes se forment. Vous voyez qui avance, qui relancer, et vous gardez la preuve." },
+const PILLARS: { icon: LucideIcon; title: string; text: string; points: string[] }[] = [
+  { icon: Hammer, title: "Construire", text: "Vos parcours, à votre rythme, sans compétence technique.", points: ["Modules, textes, vidéos et PDF", "Quiz avec seuil de réussite et correction", "Duplication et modification à tout moment"] },
+  { icon: Share2, title: "Diffuser", text: "Vos salariés accèdent à leurs formations, à votre image.", points: ["Inscription par personne ou par groupe", "Votre nom, votre logo, vos couleurs", "Sur ordinateur, tablette et téléphone"] },
+  { icon: BarChart3, title: "Suivre", text: "Vous savez qui avance, et vous gardez la preuve.", points: ["Progression, résultats et échéances", "Équipes suivies et relancées par leurs managers", "Attestations de fin de parcours et exports"] },
 ];
+
+const SUPPORT = ["Cadrer vos besoins et vos objectifs pédagogiques", "Scénariser vos parcours et relire vos contenus", "Construire des quiz qui vérifient vraiment les acquis", "Analyser le suivi et ajuster vos formations"];
 
 const PROOFS = ["Progression et résultats de chaque salarié", "Liste des personnes à relancer", "Exports pour Excel", "Attestation à votre nom en un clic"];
 
 const FAQ = [
-  { q: "Peut-on commencer sans l'IA ?", a: "Oui. Les formations, les quiz, le suivi, les attestations et la recherche dans vos documents fonctionnent sans IA ni clé. L'IA s'active en option." },
+  { q: "Faut-il être accompagné pour utiliser la plateforme ?", a: "Non. Les écrans sont conçus pour être pris en main seul. L'accompagnement en ingénierie pédagogique est un complément, sur rendez-vous." },
+  { q: "Faut-il utiliser l'IA ?", a: "Non. Les formations, les quiz, le suivi, les attestations et la recherche dans vos documents fonctionnent sans IA ni clé. L'IA est une aide facultative pour construire un parcours à partir d'un document." },
   { q: "La plateforme porte-t-elle notre marque ?", a: "Oui : vos salariés voient votre nom, votre logo et votre couleur." },
   { q: "Faut-il des compétences techniques ?", a: "Non. Les écrans sont conçus pour des dirigeants, des responsables RH, des formateurs et des managers." },
   { q: "L'IA publie-t-elle des formations toute seule ?", a: "Jamais. Elle prépare un brouillon ; une personne de votre entreprise le relit, le corrige et le publie." },
@@ -77,54 +80,55 @@ export default function Home() {
           </div>
           <div className="mx-auto max-w-5xl text-center">
             <p className="fade-up inline-block rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-medium">
-              La formation avec l&apos;IA, pour les PME et ETI
+              Pour les PME et ETI
             </p>
             <h1 className="fade-up mx-auto mt-6 max-w-4xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-7xl">
-              Le service formation <span className="bg-gradient-to-r from-sky-300 to-violet-300 bg-clip-text text-transparent">que votre entreprise n&apos;a pas </span>
-              <span className="text-violet-300 underline decoration-sky-300 decoration-[5px] underline-offset-[10px]">encore</span>
+              La plateforme de formation{" "}
+              <span className="bg-gradient-to-r from-sky-300 to-violet-300 bg-clip-text text-transparent">de votre entreprise</span>
               <span className="text-violet-300">.</span>
             </h1>
             <p className="fade-up mx-auto mt-6 max-w-2xl text-lg text-zinc-300 sm:text-xl">
-              Déposez vos procédures : l&apos;IA prépare la formation, vous validez. Vos équipes apprennent, vous gardez la preuve.
+              Construisez vos formations, mettez-les à disposition de vos salariés, suivez leur progression et vérifiez les acquis. Une experte en ingénierie pédagogique vous accompagne si vous le souhaitez.
             </p>
             <div className="fade-up mt-9 flex flex-wrap justify-center gap-3">
               <a href={demoLink} className={`${primary} bg-white text-zinc-900 hover:scale-105`}>
                 Demander une démonstration
               </a>
-              <a href="#comment" className={`${primary} border border-white/30 hover:bg-white/10`}>
-                Voir comment ça marche <ArrowRight className="h-4 w-4" aria-hidden />
+              <a href="#plateforme" className={`${primary} border border-white/30 hover:bg-white/10`}>
+                Découvrir la plateforme <ArrowRight className="h-4 w-4" aria-hidden />
               </a>
             </div>
           </div>
-          <div className="fade-up mx-auto mt-16 max-w-5xl">
-            <DocToCourse />
-            <p className="mt-4 text-center text-xs text-zinc-400">Illustration avec des données fictives.</p>
-          </div>
         </section>
 
-        <section id="assistant" className="scroll-mt-16 bg-gradient-to-b from-slate-950 to-indigo-950 px-6 py-24 text-white">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
-          <Reveal>
-            <h2 className={h2}>La réponse est dans vos documents. Plus besoin de vous la demander.</h2>
-            <p className="mt-5 text-lg leading-relaxed text-indigo-100">
-              Règlement intérieur, convention collective, procédures : l&apos;assistant de votre entreprise répond aux salariés et cite la
-              page. Quand il ne sait pas, il le dit.
-            </p>
-            <ul className="mt-6 space-y-3">
-              {["Vos documents, rien d'autre", "La source affichée sous chaque réponse", "Aucun accès aux dossiers personnels"].map((point) => (
-                <li key={point} className="flex items-center gap-3 font-medium">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-300 text-emerald-950">
-                    <Check className="h-4 w-4" aria-hidden />
-                  </span>
-                  {point}
+        <section id="plateforme" className="scroll-mt-16 bg-white px-6 py-24">
+          <div className="mx-auto max-w-6xl">
+            <Reveal className="mx-auto max-w-3xl text-center">
+              <h2 className={h2}>Tout ce qu&apos;il faut pour former vos équipes.</h2>
+              <p className="mt-4 text-lg text-zinc-600">Trois choses à faire, sur un seul outil.</p>
+            </Reveal>
+            <ul className="mt-14 grid gap-5 md:grid-cols-3">
+              {PILLARS.map(({ icon: Icon, title, text, points }, i) => (
+                <li key={title}>
+                  <Reveal delay={i * 120} className="h-full">
+                    <div className="h-full rounded-3xl bg-white p-8 ring-1 ring-zinc-200 transition hover:-translate-y-1 hover:shadow-xl">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white">
+                        <Icon className="h-6 w-6" aria-hidden />
+                      </span>
+                      <h3 className="mt-6 text-2xl font-semibold">{title}</h3>
+                      <p className="mt-2 leading-relaxed text-zinc-600">{text}</p>
+                      <ul className="mt-5 space-y-2 border-t border-zinc-100 pt-5 text-sm text-zinc-700">
+                        {points.map((point) => (
+                          <li key={point} className="flex items-start gap-2">
+                            <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden /> {point}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </Reveal>
                 </li>
               ))}
             </ul>
-          </Reveal>
-          <div>
-            <AssistantScene />
-            <p className="mt-3 text-center text-xs text-indigo-200">Exemple fictif.</p>
-          </div>
           </div>
         </section>
 
@@ -135,6 +139,44 @@ export default function Home() {
           </Reveal>
           <DeviceShowcase />
           <p className="mt-6 text-center text-xs text-zinc-500">Maquettes avec des données fictives.</p>
+        </section>
+
+        <section id="comment" className="scroll-mt-20 bg-slate-950 px-6 py-24 text-white">
+          <div className="mx-auto max-w-5xl">
+            <Reveal className="mx-auto mb-12 max-w-3xl text-center">
+              <h2 className={h2}>Vous avez déjà vos procédures ? Partez de là.</h2>
+              <p className="mt-4 text-lg text-zinc-300">
+                Pour construire un parcours, vous pouvez déposer un document : une IA propose les objectifs, les modules et les quiz. Vous relisez, corrigez et publiez. C&apos;est une aide facultative, vous gardez la main.
+              </p>
+            </Reveal>
+            <DocToCourse />
+            <p className="mt-4 text-center text-xs text-zinc-400">Illustration avec des données fictives.</p>
+          </div>
+        </section>
+
+        <section id="accompagnement" className="scroll-mt-20 bg-white px-6 py-24">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
+            <Reveal>
+              <h2 className={h2}>Une experte de la conception pédagogique à vos côtés.</h2>
+              <p className="mt-5 text-lg leading-relaxed text-zinc-600">
+                En complément de la plateforme, un accompagnement en ingénierie pédagogique, sur rendez-vous : vous gardez la maîtrise de vos formations, sans y passer vos soirées.
+              </p>
+              <p className="mt-4 text-sm font-medium text-blue-950">
+                Conçue par une professionnelle de la formation : ingénierie pédagogique, financements OPCO, démarche Qualiopi.
+              </p>
+            </Reveal>
+            <ul className="space-y-3">
+              {SUPPORT.map((item, i) => (
+                <li key={item}>
+                  <Reveal delay={i * 90}>
+                    <div className="flex items-center gap-4 rounded-2xl bg-indigo-50 p-5 font-medium text-zinc-900">
+                      <Check className="h-6 w-6 shrink-0 text-indigo-700" aria-hidden /> {item}
+                    </div>
+                  </Reveal>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         <section className="bg-white px-6 py-24">
@@ -158,35 +200,6 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="comment" className="scroll-mt-20 bg-indigo-50 px-6 py-24">
-          <div className="mx-auto max-w-6xl">
-            <Reveal>
-              <h2 className={`${h2} text-center`}>Trois gestes. Pas une usine à gaz.</h2>
-            </Reveal>
-            <ol className="mt-14 grid gap-5 md:grid-cols-3">
-              {STEPS.map(({ icon: Icon, title, text }, i) => (
-                <li key={title}>
-                  <Reveal delay={i * 120} className="h-full">
-                    <div className="relative h-full overflow-hidden rounded-3xl bg-white p-8 ring-1 ring-zinc-200">
-                      <span aria-hidden className="absolute -right-3 -top-8 text-[9rem] font-semibold leading-none text-indigo-100">
-                        {i + 1}
-                      </span>
-                      <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white">
-                        <Icon className="h-6 w-6" aria-hidden />
-                      </span>
-                      <h3 className="relative mt-6 text-2xl font-semibold">{title}</h3>
-                      <p className="relative mt-3 leading-relaxed text-zinc-600">{text}</p>
-                    </div>
-                  </Reveal>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-12 text-center text-sm font-medium text-blue-950">
-              Conçue par une professionnelle de la formation : ingénierie pédagogique, financements OPCO, démarche Qualiopi.
-            </p>
-          </div>
-        </section>
-
         <section id="cas-usage" className="scroll-mt-20 bg-white px-6 py-24">
           <div className="mx-auto max-w-5xl">
             <Reveal>
@@ -195,6 +208,33 @@ export default function Home() {
             <div className="mt-10">
               <UseCases />
             </div>
+          </div>
+        </section>
+
+        <section id="assistant" className="scroll-mt-16 bg-gradient-to-b from-slate-950 to-indigo-950 px-6 py-24 text-white">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
+          <Reveal>
+            <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-indigo-200">En option : l&apos;assistant de votre entreprise</p>
+            <h2 className={h2}>La réponse est dans vos documents. Plus besoin de vous la demander.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-indigo-100">
+              Règlement intérieur, convention collective, procédures : l&apos;assistant de votre entreprise répond aux salariés et cite la
+              page. Quand il ne sait pas, il le dit.
+            </p>
+            <ul className="mt-6 space-y-3">
+              {["Vos documents, rien d'autre", "La source affichée sous chaque réponse", "Aucun accès aux dossiers personnels"].map((point) => (
+                <li key={point} className="flex items-center gap-3 font-medium">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-300 text-emerald-950">
+                    <Check className="h-4 w-4" aria-hidden />
+                  </span>
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+          <div>
+            <AssistantScene />
+            <p className="mt-3 text-center text-xs text-indigo-200">Exemple fictif.</p>
+          </div>
           </div>
         </section>
 
@@ -238,8 +278,8 @@ export default function Home() {
         <section className="px-6 py-16">
           <Reveal className="mx-auto max-w-6xl">
             <div className="rounded-3xl bg-gradient-to-br from-indigo-700 to-violet-800 px-6 py-20 text-center text-white">
-              <h2 className={h2}>Apportez une procédure. Repartez avec une formation.</h2>
-              <p className="mx-auto mt-4 max-w-xl text-lg text-blue-100">15 minutes de démonstration, sur un cas qui ressemble au vôtre.</p>
+              <h2 className={h2}>Voyez la plateforme sur un cas qui ressemble au vôtre.</h2>
+              <p className="mx-auto mt-4 max-w-xl text-lg text-blue-100">15 minutes de démonstration, sans engagement.</p>
               <a href={demoLink} className={`${primary} mt-9 bg-white text-zinc-900 hover:scale-105`}>
                 Demander une démonstration
               </a>

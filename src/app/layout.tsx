@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Abiliteam",
-  description: "Plateforme de formation en marque blanche pour organismes de formation : parcours, quiz, suivi et attestations.",
+  description: "Plateforme de formation en marque blanche pour PME et ETI : créez, diffusez et suivez vos formations, avec un accompagnement en ingénierie pédagogique en option.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
