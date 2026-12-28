@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { BookOpen, Clock, FileText, Layers, PlayCircle, Type } from "lucide-react";
+import { BookOpen, Clock, FileText, ImageIcon, Layers, PlayCircle, Type } from "lucide-react";
 import { formatDuration, parseVideoUrl } from "@/lib/content";
 import { deadlineLabel, type Deadline } from "@/lib/deadlines";
 import type { ContentRow, CourseStatus, CourseSummary } from "@/lib/courses";
@@ -60,12 +60,15 @@ export function CourseCard({
   index,
   showStatus,
   progress,
+  coverUrl,
 }: {
   course: CourseSummary;
   href: string;
   index: number;
   showStatus: boolean;
   progress?: { percent: number; status: TrackingStatus };
+  /** Lien temporaire de l'image de couverture (sinon : dégradé aux couleurs de l'organisme). */
+  coverUrl?: string;
 }) {
   const accent = ACCENTS[index % ACCENTS.length];
   const cover: CSSProperties = {
@@ -76,9 +79,18 @@ export function CourseCard({
       href={href}
       className="group flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
     >
-      <div style={cover} className="relative flex h-28 items-end justify-between p-4">
-        <BookOpen aria-hidden className="absolute right-4 top-3 h-16 w-16 text-white/25" />
-        {showStatus && <StatusBadge status={course.status} />}
+      <div style={coverUrl ? undefined : cover} className={`relative flex items-end justify-between p-4 ${coverUrl ? "h-36 bg-zinc-200" : "h-28"}`}>
+        {coverUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={coverUrl} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+        ) : (
+          <BookOpen aria-hidden className="absolute right-4 top-3 h-16 w-16 text-white/25" />
+        )}
+        {showStatus && (
+          <span className="relative">
+            <StatusBadge status={course.status} />
+          </span>
+        )}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <h3 className="font-semibold leading-snug text-zinc-900">{course.title}</h3>
@@ -102,8 +114,8 @@ export function CourseCard({
   );
 }
 
-export const CONTENT_ICONS = { text: Type, video: PlayCircle, pdf: FileText } as const;
-export const CONTENT_LABELS = { text: "Texte", video: "Vidéo", pdf: "PDF" } as const;
+export const CONTENT_ICONS = { text: Type, video: PlayCircle, pdf: FileText, image: ImageIcon } as const;
+export const CONTENT_LABELS = { text: "Texte", video: "Vidéo", pdf: "PDF", image: "Image" } as const;
 
 /** Affichage d'un contenu pour l'apprenant : texte en paragraphes, vidéo intégrée, lien vers le PDF. */
 export function ContentView({ content, pdfUrl }: { content: ContentRow; pdfUrl?: string }) {
@@ -141,6 +153,15 @@ export function ContentView({ content, pdfUrl }: { content: ContentRow; pdfUrl?:
             <p className="text-sm text-zinc-600">Vidéo indisponible.</p>
           );
         })()}
+
+      {content.type === "image" &&
+        (pdfUrl ? (
+          // Lien temporaire du stockage privé : next/image ne s'y prête pas, une simple balise suffit.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={pdfUrl} alt={content.body ?? ""} className="max-h-[32rem] w-auto max-w-full rounded-lg border border-zinc-200" loading="lazy" />
+        ) : (
+          <p className="text-sm text-zinc-600">Image indisponible.</p>
+        ))}
 
       {content.type === "pdf" &&
         (pdfUrl ? (

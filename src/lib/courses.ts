@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 
 export type CourseStatus = "draft" | "published";
-export type ContentType = "text" | "video" | "pdf";
+export type ContentType = "text" | "video" | "pdf" | "image";
 
 export type ContentRow = {
   id: string;
@@ -71,4 +71,25 @@ export async function signedPdfUrls(course: CourseDetail): Promise<Record<string
     if (item.path && item.signedUrl) urls[item.path] = item.signedUrl;
   });
   return urls;
+}
+
+/**
+ * Images de couverture des parcours, en liens temporaires (1 h), indexées par identifiant de parcours.
+ * Lues à part : une base sans les migrations 0020 et 0021 n'empêche pas d'afficher les parcours.
+ */
+export async function loadCoverUrls(courseIds: string[]): Promise<Record<string, string>> {
+  if (courseIds.length === 0) return {};
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("courses").select("id, cover_path").in("id", courseIds).not("cover_path", "is", null).returns<{ id: string; cover_path: string }[]>();
+  if (error || !data?.length) return {};
+  const signed = await supabase.storage.from("course-files").createSignedUrls(data.map((c) => c.cover_path), 3600);
+  const byPath = new Map((signed.data ?? []).flatMap((item) => (item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : [])));
+  return Object.fromEntries(data.flatMap((c) => (byPath.has(c.cover_path) ? [[c.id, byPath.get(c.cover_path)!] as const] : [])));
+}
+
+/** Chemin de l'image de couverture (nul si aucune, ou si la migration 0021 n'est pas appliquée). */
+export async function getCoverPath(courseId: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("courses").select("cover_path").eq("id", courseId).maybeSingle<{ cover_path: string | null }>();
+  return data?.cover_path ?? null;
 }

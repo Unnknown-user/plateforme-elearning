@@ -106,3 +106,23 @@ export function formatDuration(minutes: number): string {
   if (h === 0) return `${m} min`;
   return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")}`;
 }
+
+export const IMAGE_MAX_BYTES = 5 * 1024 * 1024; // 5 Mo
+export const ALT_MAX = 200;
+/** Formats acceptés : pas de SVG, qui peut contenir du code actif. */
+export const IMAGE_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
+
+/** Retourne un message d'erreur, ou null si l'image est acceptée. */
+export function validateImage(file: { type: string; size: number }): string | null {
+  if (!(file.type in IMAGE_TYPES)) return "L'image doit être au format PNG, JPEG ou WebP.";
+  if (file.size > IMAGE_MAX_BYTES) return "L'image ne doit pas dépasser 5 Mo.";
+  if (file.size === 0) return "Le fichier est vide.";
+  return null;
+}
+
+/** Texte alternatif lu par les lecteurs d'écran : facultatif, limité. */
+export function validateAlt(raw: string): Validation<string> {
+  const alt = raw.trim();
+  if (alt.length > ALT_MAX) return { ok: false, error: `La description de l'image ne doit pas dépasser ${ALT_MAX} caractères.` };
+  return { ok: true, value: alt };
+}

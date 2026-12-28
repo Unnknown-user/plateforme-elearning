@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
-import { Check, Pencil, Plus } from "lucide-react";
+import { Check, Lock, Pencil, Plus } from "lucide-react";
 import type { ContentRow } from "@/lib/courses";
 import { addContent, addModule, renameModule, updateContent, updateCourse, type FormState } from "../actions";
 
@@ -36,9 +36,20 @@ export function AddModuleForm({ courseId }: { courseId: string }) {
   );
 }
 
-export function AddContentForm({ courseId, moduleId }: { courseId: string; moduleId: string }) {
+const supportEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "contact@exemple.fr";
+
+export function AddContentForm({ courseId, moduleId, videoUpload }: { courseId: string; moduleId: string; videoUpload: boolean }) {
   const formRef = useRef<HTMLFormElement>(null);
-  const [type, setType] = useState<"text" | "video" | "pdf">("text");
+  const noticeRef = useRef<HTMLDialogElement>(null);
+  const [type, setType] = useState<"text" | "video" | "pdf" | "image" | "video_file">("text");
+  // Le dépôt de fichiers vidéo est une option : sans elle, on explique comment l'obtenir et on garde le type précédent.
+  const chooseType = (next: typeof type) => {
+    if (next === "video_file" && !videoUpload) {
+      noticeRef.current?.showModal();
+      return;
+    }
+    setType(next);
+  };
   const [state, action, pending] = useActionState<FormState, FormData>(async (prev, data) => {
     const result = await addContent(prev, data);
     if (!result.error) formRef.current?.reset();
@@ -57,12 +68,14 @@ export function AddContentForm({ courseId, moduleId }: { courseId: string; modul
             <select
               name="type"
               value={type}
-              onChange={(e) => setType(e.target.value as typeof type)}
+              onChange={(e) => chooseType(e.target.value as typeof type)}
               className={field}
             >
               <option value="text">Texte</option>
               <option value="video">Vidéo (lien)</option>
+              <option value="video_file">{videoUpload ? "Vidéo (fichier)" : "Vidéo (fichier) — option"}</option>
               <option value="pdf">Document PDF</option>
+              <option value="image">Image</option>
             </select>
           </label>
           <label className="text-sm font-medium text-zinc-900">
@@ -83,6 +96,23 @@ export function AddContentForm({ courseId, moduleId }: { courseId: string; modul
             <input name="url" type="url" placeholder="https://www.youtube.com/watch?v=…" className={field} />
           </label>
         )}
+        {type === "video_file" && (
+          <p role="status" className="rounded-lg bg-indigo-50 p-3 text-sm text-indigo-950">
+            L&apos;option est activée pour votre organisme. Le dépôt de fichiers vidéo arrive prochainement ; en attendant, utilisez « Vidéo (lien) ».
+          </p>
+        )}
+        {type === "image" && (
+          <>
+            <label className="block text-sm font-medium text-zinc-900">
+              Image <span className="font-normal text-zinc-600">(PNG, JPEG ou WebP, 5 Mo maximum)</span>
+              <input name="file" type="file" accept="image/png,image/jpeg,image/webp" className={field} />
+            </label>
+            <label className="block text-sm font-medium text-zinc-900">
+              Description de l&apos;image <span className="font-normal text-zinc-600">(facultatif, lue par les lecteurs d&apos;écran)</span>
+              <input name="body" maxLength={200} className={field} />
+            </label>
+          </>
+        )}
         {type === "pdf" && (
           <label className="block text-sm font-medium text-zinc-900">
             Fichier PDF <span className="font-normal text-zinc-600">(10 Mo maximum)</span>
@@ -95,10 +125,39 @@ export function AddContentForm({ courseId, moduleId }: { courseId: string; modul
             {state.error}
           </p>
         )}
-        <button type="submit" disabled={pending} className={button}>
+        <button type="submit" disabled={pending || type === "video_file"} className={button}>
           {pending ? "Ajout…" : "Ajouter"}
         </button>
       </form>
+      <dialog
+        ref={noticeRef}
+        aria-labelledby="video-option-title"
+        className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-xl backdrop:bg-black/40"
+      >
+        <div className="space-y-4 p-6">
+          <h2 id="video-option-title" className="flex items-center gap-2 text-lg font-semibold text-zinc-900">
+            <Lock className="h-5 w-5 text-zinc-500" aria-hidden /> Option non activée
+          </h2>
+          <p className="text-sm leading-relaxed text-zinc-700">
+            Le dépôt de fichiers vidéo est une option. Elle doit être activée lors de la mise en place de votre plateforme. Pour l&apos;obtenir, rapprochez-vous du
+            service client.
+          </p>
+          <p className="text-sm text-zinc-700">
+            En attendant, vous pouvez ajouter une vidéo par un lien YouTube ou Vimeo (« Vidéo (lien) »).
+          </p>
+          <div className="flex flex-wrap justify-end gap-2">
+            <a
+              href={`mailto:${supportEmail}?subject=${encodeURIComponent("Activation de l'option dépôt de vidéos")}`}
+              className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
+            >
+              Contacter le service client
+            </a>
+            <button type="button" onClick={() => noticeRef.current?.close()} className={button}>
+              J&apos;ai compris
+            </button>
+          </div>
+        </div>
+      </dialog>
     </details>
   );
 }
@@ -151,6 +210,12 @@ export function EditContentForm({ courseId, content }: { courseId: string; conte
           Titre
           <input name="title" defaultValue={content.title} key={content.title} required maxLength={120} className={field} />
         </label>
+        {content.type === "image" && (
+          <label className="block text-sm font-medium text-zinc-900">
+            Description de l&apos;image <span className="font-normal text-zinc-600">(facultatif)</span>
+            <input name="body" defaultValue={content.body ?? ""} key={content.body} maxLength={200} className={field} />
+          </label>
+        )}
         {content.type === "text" && (
           <label className="block text-sm font-medium text-zinc-900">
             Texte
@@ -193,8 +258,10 @@ export function EditContentForm({ courseId, content }: { courseId: string; conte
 
 export function EditCourseForm({
   course,
+  hasCover,
 }: {
   course: { id: string; title: string; description: string; objectives: string; duration_minutes: number; due_days: number | null };
+  hasCover: boolean;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(updateCourse, { error: null });
   return (
@@ -243,6 +310,17 @@ export function EditCourseForm({
             className={`${field} max-w-40`}
           />
         </label>
+        <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3">
+          <label className="block text-sm font-medium text-zinc-900">
+            Image de couverture <span className="font-normal text-zinc-600">(facultatif : PNG, JPEG ou WebP, 5 Mo maximum)</span>
+            <input name="cover" type="file" accept="image/png,image/jpeg,image/webp" className={field} />
+          </label>
+          {hasCover && (
+            <label className="mt-2 flex items-center gap-2 text-sm text-zinc-700">
+              <input type="checkbox" name="removeCover" className="h-4 w-4" /> Retirer l&apos;image actuelle
+            </label>
+          )}
+        </div>
         <label className="block text-sm font-medium text-zinc-900">
           Délai pour terminer <span className="font-normal text-zinc-600">(en jours, facultatif)</span>
           <input name="dueDays" type="number" min={1} max={730} step={1} defaultValue={course.due_days ?? ""} key={course.due_days} className={`${field} max-w-40`} />

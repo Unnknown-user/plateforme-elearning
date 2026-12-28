@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Bell } from "lucide-react";
 import { CourseCard, ProgressBar } from "@/components/course-ui";
 import { Card, PageHeader } from "@/components/page-header";
-import { listCourses } from "@/lib/courses";
+import { listCourses, loadCoverUrls } from "@/lib/courses";
 import { learnerNotices, nextCourse } from "@/lib/dashboard";
 import { TeamNotice } from "@/components/team-notice";
 import { requireUser } from "@/lib/session";
@@ -16,6 +16,7 @@ export default async function LearnerPage() {
   const user = await requireUser("course:take");
   // La base ne renvoie que les parcours publiés de l'organisme de l'apprenant, et ses propres traces.
   const [courses, tracking, team] = await Promise.all([listCourses(), loadTracking({ learnerId: user.id }), loadTeamProgress(user)]);
+  const covers = await loadCoverUrls(courses.map((c) => c.id));
   const progressByCourse = new Map(tracking.rows.map((r) => [r.course.id, r.tracking]));
   const firstName = user.fullName.split(" ")[0];
   const resume = nextCourse(tracking.rows);
@@ -122,6 +123,7 @@ export default async function LearnerPage() {
                 href={`/learner/${course.id}`}
                 index={i}
                 showStatus={false}
+                coverUrl={covers[course.id]}
                 progress={t ? { percent: t.percent, status: t.status } : undefined}
               />
             );

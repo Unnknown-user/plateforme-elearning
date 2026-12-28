@@ -6,6 +6,8 @@ import {
   validateCourse,
   validatePdf,
   validateTitle,
+  validateAlt,
+  validateImage,
 } from "./content";
 
 describe("validation d'un parcours", () => {
@@ -97,5 +99,22 @@ describe("format de durée", () => {
     expect(formatDuration(90)).toBe("1 h 30");
     expect(formatDuration(65)).toBe("1 h 05");
     expect(formatDuration(0)).toBe("Durée non précisée");
+  });
+});
+
+describe("images", () => {
+  it("accepte PNG, JPEG et WebP jusqu'à 5 Mo", () => {
+    expect(validateImage({ type: "image/png", size: 1000 })).toBeNull();
+    expect(validateImage({ type: "image/jpeg", size: 5 * 1024 * 1024 })).toBeNull();
+    expect(validateImage({ type: "image/webp", size: 10 })).toBeNull();
+  });
+  it("refuse le SVG, les fichiers trop lourds et les fichiers vides", () => {
+    expect(validateImage({ type: "image/svg+xml", size: 100 })).toMatch(/PNG, JPEG ou WebP/);
+    expect(validateImage({ type: "image/png", size: 5 * 1024 * 1024 + 1 })).toMatch(/5 Mo/);
+    expect(validateImage({ type: "image/png", size: 0 })).toMatch(/vide/);
+  });
+  it("limite la description de l'image", () => {
+    expect(validateAlt("  Schéma de la caisse ")).toEqual({ ok: true, value: "Schéma de la caisse" });
+    expect(validateAlt("x".repeat(201)).ok).toBe(false);
   });
 });

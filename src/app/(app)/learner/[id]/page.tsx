@@ -6,7 +6,7 @@ import { Card } from "@/components/page-header";
 import { QuizCard } from "@/components/quiz-card";
 import { TimeTracker } from "@/components/time-tracker";
 import { formatDuration } from "@/lib/content";
-import { getCourse, signedPdfUrls } from "@/lib/courses";
+import { getCourse, loadCoverUrls, signedPdfUrls } from "@/lib/courses";
 import { can } from "@/lib/permissions";
 import { getMyAttempts, getMyLastRestart, getQuizzesByModule } from "@/lib/quizzes";
 import { requireUser } from "@/lib/session";
@@ -23,6 +23,7 @@ export default async function LearnerCoursePage({ params }: { params: Promise<{ 
 
   const isLearner = can(user.role, "course:take");
   const pdfUrls = await signedPdfUrls(course);
+  const coverUrl = (await loadCoverUrls([course.id]))[course.id];
   const quizzes = await getQuizzesByModule(course.modules.map((m) => m.id));
   const attempts = await getMyAttempts(user.id, Object.values(quizzes).map((q) => q.id));
   const objectives = course.objectives.split("\n").filter((line) => line.trim());
@@ -47,14 +48,23 @@ export default async function LearnerCoursePage({ params }: { params: Promise<{ 
       </Link>
 
       <div
-        className="mb-6 rounded-2xl p-8 text-white"
+        className="relative mb-6 overflow-hidden rounded-2xl p-8 text-white"
         style={{ background: "linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 45%, #4f46e5))" }}
       >
+        {coverUrl && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={coverUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />
+          </>
+        )}
+        <div className="relative">
         <h1 className="text-3xl font-semibold tracking-tight [text-shadow:0_1px_2px_rgb(0_0_0/0.35)]">{course.title}</h1>
         <p className="mt-3 flex items-center gap-2 text-sm [text-shadow:0_1px_2px_rgb(0_0_0/0.35)]">
           <Clock className="h-4 w-4" aria-hidden /> {formatDuration(course.duration_minutes)} · {course.modules.length} module
           {course.modules.length > 1 ? "s" : ""}
         </p>
+        </div>
       </div>
 
       {tracking && (

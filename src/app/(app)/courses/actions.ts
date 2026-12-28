@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/session";
-import { validateContent, validateCourse, validatePdf, validateTitle } from "@/lib/content";
+import { IMAGE_TYPES, validateAlt, validateContent, validateCourse, validateImage, validatePdf, validateTitle } from "@/lib/content";
+import { getCoverPath } from "@/lib/courses";
 import { reorder } from "@/lib/reorder";
 import { assertChanged } from "@/lib/action-error";
 
@@ -124,6 +125,24 @@ export async function addContent(_prev: FormState, formData: FormData): Promise<
       await supabase.storage.from("course-files").remove([path]);
       return { error: "Le contenu n'a pas pu être ajouté." };
     }
+  } else if (type === "image") {
+    const title = validateTitle(text(formData, "title"), "Le titre du contenu");
+    if (!title.ok) return { error: title.error };
+    const alt = validateAlt(text(formData, "body"));
+    if (!alt.ok) return { error: alt.error };
+    const file = formData.get("file");
+    if (!(file instanceof File)) return { error: "Choisissez une image." };
+    const problem = validateImage(file);
+    if (problem) return { error: problem };
+
+    const path = `${user.organization.id}/${courseId}/${crypto.randomUUID()}.${IMAGE_TYPES[file.type]}`;
+    const upload = await supabase.storage.from("course-files").upload(path, file, { contentType: file.type });
+    if (upload.error) return { error: "L'image n'a pas pu être envoyée." };
+    const { error } = await supabase.from("contents").insert({ ...base, type: "image", title: title.value, body: alt.value || null, file_path: path });
+    if (error) {
+      await supabase.storage.from("course-files").remove([path]);
+      return { error: "Le contenu n'a pas pu être ajouté. Les images demandent que les migrations 0020 et 0021 soient appliquées." };
+    }
   } else {
     const parsed = validateContent({
       type,
@@ -183,8 +202,14 @@ export async function updateContent(_prev: FormState, formData: FormData): Promi
     .maybeSingle<{ type: string }>();
   if (!existing) return { error: "Contenu introuvable." };
 
-  let changes: Record<string, string>;
-  if (existing.type === "pdf") {
+  let changes: Record<string, string | null>;
+  if (existing.type === "image") {
+    const title = validateTitle(text(formData, "title"), "Le titre du contenu");
+    if (!title.ok) return { error: title.error };
+    const alt = validateAlt(text(formData, "body"));
+    if (!alt.ok) return { error: alt.error };
+    changes = { title: title.value, body: alt.value || null };
+  } else if (existing.type === "pdf") {
     const title = validateTitle(text(formData, "title"), "Le titre du contenu");
     if (!title.ok) return { error: title.error };
     changes = { title: title.value };
@@ -209,7 +234,7 @@ export async function updateContent(_prev: FormState, formData: FormData): Promi
 }
 
 export async function updateCourse(_prev: FormState, formData: FormData): Promise<FormState> {
-  await requireUser("course:manage");
+  const user = await requireUser("course:manage");
   const courseId = text(formData, "courseId");
   const parsed = validateCourse({
     title: text(formData, "title"),
@@ -222,9 +247,32 @@ export async function updateCourse(_prev: FormState, formData: FormData): Promis
   if (!due.ok) return { error: due.error };
 
   const supabase = await createClient();
+
+  // Image de couverture : remplacée si un fichier est envoyé, retirée si la case est cochée.
+  const cover = formData.get("cover");
+  const newCover = cover instanceof File && cover.size > 0 ? cover : null;
+  const removeCover = text(formData, "removeCover") === "on";
+  let coverChange: { cover_path: string | null } | null = null;
+  let oldCover: string | null = null;
+  let uploaded: string | null = null;
+  if (newCover || removeCover) {
+    oldCover = await getCoverPath(courseId);
+    if (newCover) {
+      const problem = validateImage(newCover);
+      if (problem) return { error: problem };
+      uploaded = `${user.organization.id}/${courseId}/cover-${crypto.randomUUID()}.${IMAGE_TYPES[newCover.type]}`;
+      const up = await supabase.storage.from("course-files").upload(uploaded, newCover, { contentType: newCover.type });
+      if (up.error) return { error: "L'image de couverture n'a pas pu être envoyée." };
+      coverChange = { cover_path: uploaded };
+    } else {
+      coverChange = { cover_path: null };
+    }
+  }
+
   const { data, error } = await supabase
     .from("courses")
     .update({
+      ...coverChange,
       due_days: due.value,
       title: parsed.value.title,
       description: parsed.value.description,
@@ -233,7 +281,11 @@ export async function updateCourse(_prev: FormState, formData: FormData): Promis
     })
     .eq("id", courseId)
     .select("id");
-  if (error || !data?.length) return { error: "Les modifications n'ont pas pu être enregistrées." };
+  if (error || !data?.length) {
+    if (uploaded) await supabase.storage.from("course-files").remove([uploaded]);
+    return { error: coverChange ? "Les modifications n'ont pas pu être enregistrées. L'image de couverture demande que les migrations 0020 et 0021 soient appliquées." : "Les modifications n'ont pas pu être enregistrées." };
+  }
+  if (oldCover && coverChange) await supabase.storage.from("course-files").remove([oldCover]);
 
   revalidatePath("/", "layout");
   return { error: null, saved: true };
@@ -269,7 +321,7 @@ export async function duplicateCourse(formData: FormData): Promise<void> {
     if (copyError) {
       await supabase.from("courses").delete().eq("id", data.course_id);
       if (copied.length) await supabase.storage.from("course-files").remove(copied);
-      throw new Error("Un fichier PDF n'a pas pu être copié : la duplication a été annulée.");
+      throw new Error("Un fichier n'a pas pu être copié : la duplication a été annulée.");
     }
     copied.push(file.to);
   }

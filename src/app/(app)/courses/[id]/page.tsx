@@ -5,13 +5,14 @@ import { ContentView, StatusBadge } from "@/components/course-ui";
 import { Card } from "@/components/page-header";
 import { formatDuration } from "@/lib/content";
 import { QuizEditor } from "@/components/quiz-editor";
-import { getCourse, getCourseDueDays, signedPdfUrls } from "@/lib/courses";
+import { getCourse, getCourseDueDays, loadCoverUrls, signedPdfUrls } from "@/lib/courses";
 import { getQuizzesByModule } from "@/lib/quizzes";
 import { requireUser } from "@/lib/session";
 import { ConfirmButton } from "@/components/confirm-button";
 import { EnrollmentPanel } from "@/components/enrollment-panel";
 import { MoveButtons } from "@/components/move-buttons";
 import { getEnrollmentPanel } from "@/lib/enrollments";
+import { isVideoUploadEnabled } from "@/lib/features";
 import { deleteContent, deleteCourse, deleteModule, duplicateCourse, moveContent, moveModule, setCourseStatus } from "../actions";
 import { AddContentForm, AddModuleForm, EditContentForm, EditCourseForm, RenameModuleForm } from "./course-forms";
 
@@ -22,13 +23,15 @@ export default async function CourseManagePage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ cout?: string }>;
 }) {
-  await requireUser("course:manage");
+  const user = await requireUser("course:manage");
+  const videoUpload = await isVideoUploadEnabled(user.organization.id);
   const { id } = await params;
   const { cout } = await searchParams;
   const course = await getCourse(id);
   if (!course) notFound();
 
   const pdfUrls = await signedPdfUrls(course);
+  const coverUrl = (await loadCoverUrls([course.id]))[course.id];
   const quizzes = await getQuizzesByModule(course.modules.map((m) => m.id));
   const published = course.status === "published";
   const enrollment = await getEnrollmentPanel(course.id);
@@ -39,6 +42,11 @@ export default async function CourseManagePage({
       <Link href="/courses" className="mb-4 inline-flex items-center gap-2 text-sm text-zinc-600 hover:text-zinc-900">
         <ArrowLeft className="h-4 w-4" aria-hidden /> Tous les parcours
       </Link>
+
+      {coverUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={coverUrl} alt="" className="mb-6 h-48 w-full rounded-2xl object-cover" />
+      )}
 
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -93,7 +101,7 @@ export default async function CourseManagePage({
         </p>
       )}
 
-      <EditCourseForm course={{ ...course, due_days: await getCourseDueDays(course.id) }} />
+      <EditCourseForm course={{ ...course, due_days: await getCourseDueDays(course.id) }} hasCover={Boolean(coverUrl)} />
 
       <EnrollmentPanel courseId={course.id} published={published} data={enrollment} />
 
@@ -186,7 +194,7 @@ export default async function CourseManagePage({
                   Ce module est vide. Ajoutez un premier contenu ci-dessous.
                 </p>
               )}
-              <AddContentForm courseId={course.id} moduleId={module.id} />
+              <AddContentForm courseId={course.id} moduleId={module.id} videoUpload={videoUpload} />
               <QuizEditor moduleId={module.id} quiz={quizzes[module.id]} />
             </div>
           </section>
