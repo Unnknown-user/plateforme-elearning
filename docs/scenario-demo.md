@@ -8,7 +8,7 @@
 
 **La veille**
 - Vérifie que le projet Supabase n'est pas en pause (tableau de bord Supabase : s'il l'est, clique sur « Restore »). Les projets gratuits s'endorment après environ 7 jours sans activité.
-- Dans Supabase (SQL Editor), lance `supabase/reset_demo.sql` puis `supabase/seed_tracking.sql` : tout repart de l'état d'origine.
+- Dans Supabase (SQL Editor), lance dans l'ordre `supabase/reset_demo.sql`, `supabase/seed_tracking.sql` puis `supabase/seed_equipes.sql` : tout repart de l'état d'origine, avec les équipes et les échéances à la date du jour.
 - Lance `npm run test:isolation` : « passed » partout = la base est saine.
 
 **10 minutes avant**
@@ -24,6 +24,7 @@
 | L'accueil d'un apprenant | `apprenant@horizon.test` (Léa) | Institut Horizon (bleu) |
 | La création de contenu | `formateur@horizon.test` | Institut Horizon |
 | La personnalisation et le suivi | `admin@horizon.test` | Institut Horizon |
+| Un manager et son équipe | `camille@horizon.test` (Camille Petit, apprenante et manager de Thomas et Léa) | Institut Horizon |
 | L'autre client (marque blanche) | `admin@lumiere.test` | Atelier Lumière (orange) |
 
 ## Déroulé minute par minute
@@ -52,6 +53,12 @@
 - Bascule sur la fenêtre de `admin@lumiere.test` : un autre client, ses propres couleurs, **aucune donnée d'Horizon**.
 - *Phrase-clé* : « Chaque client a son espace, étanche, à son image. »
 
+**Option (3 minutes) · Managers, échéances et relances**
+- Connexion avec `camille@horizon.test` : sur son accueil, « Nouveau dans votre équipe » et ses propres rappels d'échéance (« En retard »).
+- Menu « Mon équipe » : l'avancement de Thomas et de Léa, les badges d'échéance. Clique sur « Relancer » à côté d'un parcours : la personne reçoit une notification, et le bouton se grise (une relance par jour et par parcours).
+- Côté administrateur, « Utilisateurs » : fonction, service et manager de chacun, modifiables. Dans un parcours : « Délai pour terminer ».
+- *Phrase-clé* : « Le manager suit son équipe et relance en un clic, sans passer par les RH. »
+
 **10:30 – 13:30 · Le suivi et les preuves (le moment fort pour Qualiopi)**
 - Retour sur `admin@horizon.test` : « Apprenants et suivi ». Montre le tableau : statut, progression, temps, quiz.
 - Clique sur **Export du suivi (CSV)** et ouvre le fichier dans Excel. Même chose pour **Résultats aux quiz**.
@@ -69,7 +76,7 @@
 | Où sont hébergées les données ? | En Union européenne (Supabase, région UE). Pour le prototype, aucune vraie donnée n'est utilisée. |
 | Et le RGPD ? | La plateforme est conçue pour limiter les données (nom, parcours, résultats). La mise en conformité complète (registre, mentions, sous-traitance, suppression de compte) est prévue avant la commercialisation. |
 | Est-ce compatible SCORM ? | Pas dans cette version : c'est prévu dans la feuille de route. |
-| Y a-t-il des classes virtuelles, des e-mails de relance, une application mobile ? | Pas encore. Le site s'adapte déjà aux téléphones. |
+| Y a-t-il des classes virtuelles, des e-mails de relance, une application mobile ? | Pas de classes virtuelles ni d'application mobile. Les relances et les rappels d'échéance sont sur la plateforme ; l'envoi par e-mail est prévu après la mise en ligne. Le site s'adapte déjà aux téléphones. |
 | Combien ça coûte ? | Tarif non défini à ce stade : ça dépend de ton retour de prospects. (À préparer avant la démo.) |
 | Peut-on importer nos contenus ? | Textes, vidéos YouTube/Vimeo et PDF se déposent facilement. L'import en masse est dans la feuille de route. |
 | Qui m'assure la maintenance ? | À définir avec le développeur qui reprendra le produit pour la mise en vente. |

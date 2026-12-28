@@ -6,7 +6,9 @@
 --   2. remet les couleurs d'origine et retire les logos ;
 --   3. supprime les parcours créés pendant une démo (ceux qui ne font pas partie du jeu de départ) ;
 --   4. remet les parcours de départ dans leur état d'origine (publié / brouillon).
--- Ensuite, relance supabase/seed_tracking.sql pour retrouver l'activité fictive (les apprenants et leurs traces).
+--   5. supprime les relances, retire les managers, fonctions et services, et les délais des parcours.
+-- Ensuite, relance supabase/seed_tracking.sql (l'activité fictive : les apprenants et leurs traces),
+-- puis supabase/seed_equipes.sql (managers, équipes et dates limites).
 -- Si tu as ajouté des modules ou des contenus dans un parcours de départ, ils restent : supprime-les à la main.
 
 delete from public.quiz_attempts
@@ -14,6 +16,14 @@ delete from public.quiz_attempts
 delete from public.content_completions
   where organization_id in ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000002');
 delete from public.course_time
+  where organization_id in ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000002');
+
+-- Équipes, relances et dates limites (migrations 0015 à 0018) : remises à zéro, seed_equipes.sql les recrée.
+delete from public.reminders
+  where organization_id in ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000002');
+update public.profiles set manager_id = null, job_title = null, department = null
+  where organization_id in ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000002');
+update public.courses set due_days = null
   where organization_id in ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000002');
 
 update public.organizations set primary_color = '#1d4ed8', logo_url = null
