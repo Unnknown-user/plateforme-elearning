@@ -36,6 +36,14 @@ const SUPPORT = ["Cadrer vos besoins et vos objectifs pédagogiques", "Scénaris
 
 const PROOFS = ["Progression et résultats de chaque salarié", "Liste des personnes à relancer", "Exports pour Excel", "Attestation à votre nom en un clic"];
 
+// Décrit ce que fait la plateforme, sans promettre la conformité ni l'obtention de la certification.
+const AUDIT_PROOFS = [
+  { when: "Avant", text: "Chaque personne reçoit sa convocation sur la plateforme et en confirme la réception." },
+  { when: "Pendant", text: "Avancement, temps de connexion et résultats aux quiz sont enregistrés." },
+  { when: "Après", text: "Évaluation à chaud, puis attestation numérotée et inscrite dans un registre." },
+  { when: "Le jour de l'audit", text: "Un dossier de preuves par personne et des exports ouvrables dans Excel." },
+];
+
 const FAQ = [
   { q: "Faut-il être accompagné pour utiliser la plateforme ?", a: "Non. Les écrans sont conçus pour être pris en main seul. L'accompagnement en ingénierie pédagogique est un complément, sur rendez-vous." },
   { q: "Faut-il utiliser l'IA ?", a: "Non. Les formations, les quiz, le suivi, les attestations et la recherche dans vos documents fonctionnent sans IA ni clé. L'IA est une aide facultative pour construire un parcours à partir d'un document." },
@@ -176,6 +184,30 @@ export default function Home() {
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        <section id="qualiopi" className="scroll-mt-20 bg-indigo-50 px-6 py-24">
+          <div className="mx-auto max-w-6xl">
+            <Reveal className="mx-auto max-w-3xl text-center">
+              <h2 className={h2}>Vos preuves de formation, prêtes à présenter.</h2>
+              <p className="mt-5 text-lg leading-relaxed text-zinc-600">Abiliteam garde la trace de chaque formation, de l&apos;inscription à l&apos;attestation.</p>
+            </Reveal>
+            <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {AUDIT_PROOFS.map(({ when, text }, i) => (
+                <li key={when}>
+                  <Reveal delay={i * 90} className="h-full">
+                    <div className="h-full rounded-3xl bg-white p-6 shadow-sm">
+                      <h3 className="text-lg font-semibold text-indigo-700">{when}</h3>
+                      <p className="mt-3 leading-relaxed text-zinc-700">{text}</p>
+                    </div>
+                  </Reveal>
+                </li>
+              ))}
+            </ol>
+            <p className="mx-auto mt-10 max-w-3xl text-center font-medium text-blue-950">
+              Vous préparez ou maintenez une certification Qualiopi ? Nous vous accompagnons pour organiser vos preuves.
+            </p>
           </div>
         </section>
 
