@@ -8,8 +8,10 @@
 
 **La veille**
 - Vérifie que le projet Supabase n'est pas en pause (tableau de bord Supabase : s'il l'est, clique sur « Restore »). Les projets gratuits s'endorment après environ 7 jours sans activité.
-- Dans Supabase (SQL Editor), lance dans l'ordre `supabase/reset_demo.sql`, `supabase/seed_tracking.sql` puis `supabase/seed_equipes.sql` : tout repart de l'état d'origine, avec les équipes et les échéances à la date du jour.
 - Lance `npm run test:isolation` : « passed » partout = la base est saine.
+- Dans Supabase (SQL Editor), lance **dans l'ordre, un par un** : `supabase/reset_demo.sql`, `supabase/seed_tracking.sql`, `supabase/seed_equipes.sql`, `supabase/seed_preuves.sql`.
+- Avec `admin@horizon.test` : dans « Paramètres de l'organisme », vérifie que la signature du modèle d'attestation est là. Puis ouvre **une fois** « Apprenants et suivi » > « Attestations » : les attestations sont numérotées à ce moment-là.
+- Si le prospect est un organisme de formation : coche « Nous formons des clients externes » (Paramètres) et dépose un PDF fictif dans « Conventions ».
 
 **10 minutes avant**
 - Terminal : `cd` dans le dossier du projet, puis `npm run dev`. Ouvre http://localhost:3000.
@@ -31,14 +33,15 @@
 
 **0:00 – 1:30 · L'accroche (page d'accueil)**
 - « Voici une plateforme que vos apprenants verront à votre image. »
-- Montre la page d'accueil, la partie « marque blanche », puis clique sur « Accéder à mon espace ».
+- Montre la page d'accueil et la section « Vos preuves de formation », puis clique sur « Accéder à mon espace ».
 - *Phrase-clé* : « J'ai conçu cet outil à partir de ce que je vis en formation : les preuves à fournir pour Qualiopi, les OPCO, le temps perdu à tout reconstituer. »
 
 **1:30 – 4:30 · Le point de vue de l'apprenant (Léa)**
 - Connexion avec `apprenant@horizon.test`. Montre les cartes avec la progression (en cours, non commencé, terminé).
+- Ouvre une convocation pas encore confirmée et clique sur « J'en ai pris connaissance » : la réception est datée.
 - Ouvre « Accueillir et accompagner un nouvel arrivant » : textes, vidéo intégrée. Clique sur « Marquer comme terminé ».
 - Ouvre le quiz : réponds, valide, montre le score et la **correction**. Note le nombre de tentatives.
-- Ouvre le parcours déjà terminé (« Communication écrite professionnelle ») et **télécharge l'attestation**.
+- Ouvre le parcours déjà terminé (« Communication écrite professionnelle »), **télécharge l'attestation** et montre l'évaluation à chaud (7 questions, facultative).
 - *Phrase-clé* : « L'apprenant sait toujours où il en est, et repart avec sa preuve. »
 
 **4:30 – 8:00 · Le point de vue du formateur**
@@ -60,10 +63,13 @@
 - *Phrase-clé* : « Le manager suit son équipe et relance en un clic, sans passer par les RH. »
 
 **10:30 – 13:30 · Le suivi et les preuves (le moment fort pour Qualiopi)**
-- Retour sur `admin@horizon.test` : « Apprenants et suivi ». Montre le tableau : statut, progression, temps, quiz.
-- Clique sur **Export du suivi (CSV)** et ouvre le fichier dans Excel. Même chose pour **Résultats aux quiz**.
-- Clique sur le PDF d'un parcours terminé : l'attestation (organisme, numéro d'activité, objectifs, période, signataire).
-- *Phrase-clé* : « En audit, vous montrez ce tableau et vous remettez l'attestation : tout est déjà rassemblé. »
+- Retour sur `admin@horizon.test` : « Apprenants et suivi ». Onglet « Suivi » : statut, progression, temps, quiz. Bouton **Exporter**, ouvre le fichier dans Excel.
+- Onglet « Convocations » : qui a confirmé la réception, qui ne l'a pas fait.
+- Onglet « Évaluations à chaud » : les moyennes, les commentaires sans nom et la difficulté signalée à traiter.
+- Onglet « Attestations » : le registre numéroté, les filtres, le téléchargement d'une ligne.
+- Reviens à « Suivi » et clique sur **Dossier** à côté de Thomas Girard : convocation, suivi, quiz et attestation au même endroit.
+- *Phrase-clé* : « En audit, vous ouvrez le dossier de la personne : tout est déjà rassemblé. »
+- Ne dis pas que la plateforme « rend conforme » ou « garantit » Qualiopi : elle aide à rassembler les preuves.
 
 **13:30 – 15:00 · Conclusion**
 - Récapitule en 3 points : à leur image, simple à construire, preuves prêtes pour l'audit.
@@ -90,7 +96,7 @@
 | La page ne s'ouvre pas | Le serveur est arrêté : dans le Terminal, `npm run dev`, puis recharge. |
 | « E-mail ou mot de passe incorrect » alors que c'est le bon | Le projet Supabase est peut-être en pause : tableau de bord Supabase > Restore. |
 | Trop de tentatives de connexion (erreur 429) | Attends 5 minutes ; c'est une limite de Supabase. Prépare les sessions à l'avance. |
-| Un quiz est épuisé (trop de tentatives) | Lance `supabase/reset_demo.sql` puis `supabase/seed_tracking.sql`. |
+| Un quiz est épuisé (trop de tentatives) | Relance les quatre scripts de « La veille », dans l'ordre. |
 | Le prospect a un doute sur la sécurité | Montre le test d'isolation (`npm run test:isolation`) : il vérifie qu'un organisme ne voit jamais l'autre. |
 
 ## Après la démo

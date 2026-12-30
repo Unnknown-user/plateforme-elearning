@@ -7,8 +7,10 @@
 --   3. supprime les parcours créés pendant une démo (ceux qui ne font pas partie du jeu de départ) ;
 --   4. remet les parcours de départ dans leur état d'origine (publié / brouillon).
 --   5. supprime les relances, retire les managers, fonctions et services, et les délais des parcours.
+--   6. supprime les évaluations à chaud, les attestations, les convocations et les conventions.
 -- Ensuite, relance supabase/seed_tracking.sql (l'activité fictive : les apprenants et leurs traces),
--- puis supabase/seed_equipes.sql (managers, équipes et dates limites).
+-- puis supabase/seed_equipes.sql (managers, équipes et dates limites),
+-- puis supabase/seed_preuves.sql (convocations datées et évaluations à chaud).
 -- Si tu as ajouté des modules ou des contenus dans un parcours de départ, ils restent : supprime-les à la main.
 
 delete from public.quiz_attempts
@@ -28,6 +30,14 @@ update public.courses set due_days = null
 
 -- Registre des attestations (migration 0025) : vidé pour les seuls organismes fictifs.
 do $$ begin
+  if to_regclass('public.course_evaluations') is not null then
+    delete from public.course_evaluations
+      where organization_id in ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000002');
+  end if;
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'organizations' and column_name = 'trains_external_clients') then
+    update public.organizations set trains_external_clients = false
+      where id in ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000002');
+  end if;
   if to_regclass('public.attestation_register') is not null then
     delete from public.attestation_register
       where organization_id in ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000002');
