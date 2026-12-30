@@ -32,6 +32,10 @@ do $$ begin
     delete from public.attestation_register
       where organization_id in ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000002');
   end if;
+  if to_regclass('public.convocations') is not null then
+    delete from public.convocations
+      where organization_id in ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000002');
+  end if;
 end $$;
 
 update public.organizations set primary_color = '#1d4ed8', logo_url = null

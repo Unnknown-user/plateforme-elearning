@@ -28,3 +28,12 @@ export async function trackTime(courseId: string, seconds: number): Promise<void
   const supabase = await createClient();
   await supabase.rpc("track_course_time", { p_course_id: courseId, p_seconds: Math.max(0, Math.min(60, Math.round(seconds))) });
 }
+
+// Accusé de réception d'une convocation : la base n'accepte que la personne convoquée.
+export async function acknowledgeConvocation(formData: FormData): Promise<void> {
+  await requireUser("course:take");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("acknowledge_convocation", { p_id: String(formData.get("convocationId") ?? "") });
+  assertChanged(error, [{}], "La confirmation n'a pas pu être enregistrée.");
+  revalidatePath("/", "layout");
+}

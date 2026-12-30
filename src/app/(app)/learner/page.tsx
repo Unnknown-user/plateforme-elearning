@@ -5,6 +5,7 @@ import { Card, PageHeader } from "@/components/page-header";
 import { listCourses, loadCoverUrls } from "@/lib/courses";
 import { learnerNotices, nextCourse } from "@/lib/dashboard";
 import { TeamNotice } from "@/components/team-notice";
+import { loadConvocations } from "@/lib/convocations";
 import { WelcomeBanner } from "@/components/welcome-banner";
 import { getWhiteLabel } from "@/lib/white-label";
 import { requireUser } from "@/lib/session";
@@ -20,6 +21,7 @@ export default async function LearnerPage() {
   const [courses, tracking, team] = await Promise.all([listCourses(), loadTracking({ learnerId: user.id }), loadTeamProgress(user)]);
   const covers = await loadCoverUrls(courses.map((c) => c.id));
   const welcome = await getWhiteLabel(user.organization.id);
+  const unread = (await loadConvocations({ learnerId: user.id })).items.filter((c) => !c.acknowledgedAt && courses.some((course) => course.id === c.courseId));
   const progressByCourse = new Map(tracking.rows.map((r) => [r.course.id, r.tracking]));
   const firstName = user.fullName.split(" ")[0];
   const resume = nextCourse(tracking.rows);
@@ -48,6 +50,16 @@ export default async function LearnerPage() {
     <>
       <PageHeader title={`Bonjour ${firstName} 👋`} description="Retrouvez ici les formations de votre organisme." />
       <WelcomeBanner welcome={welcome} />
+      {unread.length > 0 && (
+        <div role="status" className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="font-semibold">{unread.length > 1 ? `${unread.length} convocations à lire` : "1 convocation à lire"}</p>
+          <ul className="mt-1 list-disc pl-5">
+            {unread.map((c) => (
+              <li key={c.id}><Link href={`/learner/${c.courseId}`} className="font-medium underline">{c.record.courseTitle}</Link></li>
+            ))}
+          </ul>
+        </div>
+      )}
       <TeamNotice members={team} />
       {noticeCount + reminders.length > 0 && (
         <Card className="mb-8">

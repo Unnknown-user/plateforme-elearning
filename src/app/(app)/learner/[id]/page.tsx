@@ -5,7 +5,9 @@ import { ContentView, ProgressBar, TrackingBadge, DeadlineBadge } from "@/compon
 import { Card } from "@/components/page-header";
 import { QuizCard } from "@/components/quiz-card";
 import { TimeTracker } from "@/components/time-tracker";
+import { ConvocationCard } from "@/components/convocation-card";
 import { formatDuration } from "@/lib/content";
+import { loadConvocations } from "@/lib/convocations";
 import { getCourse, loadCoverUrls, signedPdfUrls } from "@/lib/courses";
 import { can } from "@/lib/permissions";
 import { myEvaluationState } from "@/lib/evaluations";
@@ -40,6 +42,7 @@ export default async function LearnerCoursePage({ params }: { params: Promise<{ 
   // Les quiz ne s'ouvrent qu'une fois tous les contenus terminés (la base le vérifie aussi).
   const locked = isLearner && course.modules.some((m) => m.contents.some((c) => !done.has(c.id)));
   const evaluation = isLearner && tracking?.status === "completed" ? await myEvaluationState(course.id, user.id) : "unavailable";
+  const convocation = isLearner ? (await loadConvocations({ learnerId: user.id, courseId: course.id })).items[0] : undefined;
   const restartedAt = isLearner ? await getMyLastRestart(user.id, course.id) : null;
 
   return (
@@ -69,6 +72,8 @@ export default async function LearnerCoursePage({ params }: { params: Promise<{ 
         </p>
         </div>
       </div>
+
+      {convocation && <ConvocationCard convocation={convocation} />}
 
       {tracking && (
         <Card className="mb-8 space-y-4">

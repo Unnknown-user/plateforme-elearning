@@ -50,7 +50,7 @@ export function safeText(font: PDFFont, text: string): string {
     .join("");
 }
 
-function wrap(font: PDFFont, size: number, text: string, maxWidth: number): string[] {
+export function wrap(font: PDFFont, size: number, text: string, maxWidth: number): string[] {
   const lines: string[] = [];
   let line = "";
   for (const word of safeText(font, text).split(" ")) {
