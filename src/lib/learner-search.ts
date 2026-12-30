@@ -54,3 +54,12 @@ function splitName(fullName: string, lastName?: string | null): { family: string
   const parts = full.split(" ");
   return { family: parts[parts.length - 1] ?? "", given: parts.slice(0, -1).join(" ") };
 }
+
+/** Inverse de formatFamilyFirst : « LE GALL Yann » -> nom « LE GALL », prénom « Yann » (les mots en majuscules forment le nom). */
+export function splitFamilyFirst(value: string): { family: string; given: string } {
+  const words = value.trim().split(/\s+/);
+  let count = words.findIndex((word) => word !== word.toLocaleUpperCase("fr"));
+  if (count === -1) count = words.length;
+  count = Math.max(1, count);
+  return { family: words.slice(0, count).join(" "), given: words.slice(count).join(" ") };
+}

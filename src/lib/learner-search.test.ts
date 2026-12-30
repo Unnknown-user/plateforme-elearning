@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterLearners, formatFamilyFirst, normalizeName, sortByFamilyName } from "./learner-search";
+import { filterLearners, formatFamilyFirst, normalizeName, sortByFamilyName , splitFamilyFirst } from "./learner-search";
 
 const learners = [
   { id: "1", fullName: "Léa Fontaine" },
@@ -65,5 +65,13 @@ describe("nom de famille composé", () => {
       { fullName: "Anne Le Gall", lastName: "Le Gall" },
     ]);
     expect(sorted.map((p) => p.fullName)).toEqual(["Anne Le Gall", "Paul Martin"]);
+  });
+});
+
+describe("séparation nom / prénom d'une attestation", () => {
+  it("sépare les noms composés et les prénoms multiples", () => {
+    expect(splitFamilyFirst("FONTAINE Léa")).toEqual({ family: "FONTAINE", given: "Léa" });
+    expect(splitFamilyFirst("LE GALL Yann Pierre")).toEqual({ family: "LE GALL", given: "Yann Pierre" });
+    expect(splitFamilyFirst("MARTIN")).toEqual({ family: "MARTIN", given: "" });
   });
 });

@@ -6,11 +6,12 @@ import { deactivatedIds } from "@/lib/deactivated";
 import { formatFamilyFirst } from "@/lib/learner-search";
 import { formatDateFr, formatSeconds } from "@/lib/tracking";
 import { loadTracking } from "@/lib/tracking-data";
+import { can } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
 import { TrackingTable, type PersonTracking } from "./tracking-table";
 
 export default async function LearnersPage() {
-  await requireUser("learners:view");
+  const user = await requireUser("learners:view");
   // La base ne renvoie que les apprenants et les traces de l'organisme de la personne connectée.
   const { rows, learners, courses } = await loadTracking();
 
@@ -76,6 +77,14 @@ export default async function LearnersPage() {
           >
             <MessageSquareText className="h-4 w-4" aria-hidden /> Évaluations à chaud
           </a>
+          {can(user.role, "organization:manage") && (
+            <a
+              href="/learners/attestations"
+              className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
+            >
+              <Award className="h-4 w-4" aria-hidden /> Registre des attestations
+            </a>
+          )}
         </div>
       </div>
 

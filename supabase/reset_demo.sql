@@ -26,6 +26,14 @@ update public.profiles set manager_id = null, job_title = null, department = nul
 update public.courses set due_days = null
   where organization_id in ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000002');
 
+-- Registre des attestations (migration 0025) : vidé pour les seuls organismes fictifs.
+do $$ begin
+  if to_regclass('public.attestation_register') is not null then
+    delete from public.attestation_register
+      where organization_id in ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000002');
+  end if;
+end $$;
+
 update public.organizations set primary_color = '#1d4ed8', logo_url = null
   where id = 'a0000000-0000-4000-8000-000000000001';
 update public.organizations set primary_color = '#b45309', logo_url = null

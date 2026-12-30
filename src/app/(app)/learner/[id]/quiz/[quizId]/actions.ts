@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { registerMyCompletions } from "@/lib/attestation-register";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/session";
 import { submitErrorMessage } from "@/lib/quiz";
@@ -10,7 +11,7 @@ export type SubmitState = { error: string | null; result: QuizResult | null };
 
 // Envoie les réponses à la base, qui calcule seule le score (voir submit_quiz_attempt).
 export async function submitQuiz(_prev: SubmitState, formData: FormData): Promise<SubmitState> {
-  await requireUser("course:take");
+  const user = await requireUser("course:take");
   const quizId = String(formData.get("quizId") ?? "");
 
   // Les champs sont nommés « q_<id de la question> » ; chaque valeur est un id de choix coché.
@@ -23,6 +24,7 @@ export async function submitQuiz(_prev: SubmitState, formData: FormData): Promis
   const { data, error } = await supabase.rpc("submit_quiz_attempt", { p_quiz_id: quizId, p_answers: answers });
   if (error) return { error: submitErrorMessage(error.message), result: null };
 
+  if ((data as QuizResult).passed) await registerMyCompletions(user);
   revalidatePath("/", "layout");
   return { error: null, result: data as QuizResult };
 }

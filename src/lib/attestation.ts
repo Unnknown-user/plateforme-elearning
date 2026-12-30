@@ -21,6 +21,8 @@ export type AttestationData = {
   objectives: string[];
   quizResults: { title: string; bestScore: number }[];
   issuedAt: Date;
+  /** Numéro et empreinte du registre (absents tant qu'il n'est pas activé). */
+  register?: { number: string; fingerprint: string };
 };
 
 const INK = rgb(0.09, 0.09, 0.09);
@@ -163,6 +165,11 @@ export async function generateAttestation(input: AttestationData): Promise<Uint8
 
   // Pied de page
   page.drawLine({ start: { x: margin, y: 64 }, end: { x: width - margin, y: 64 }, thickness: 0.5, color: GREY });
+  if (data.register) {
+    page.drawText(safeText(regular, `Attestation n° ${data.register.number} · empreinte ${data.register.fingerprint.slice(0, 16)}`), {
+      x: margin, y: 36, size: 8, font: regular, color: GREY,
+    });
+  }
   page.drawText(safeText(regular, "Document de démonstration : mentions à valider avant tout usage officiel."), {
     x: margin, y: 48, size: 8, font: regular, color: GREY,
   });
