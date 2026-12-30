@@ -3,7 +3,7 @@ import "server-only";
 import { generateAttestation } from "@/lib/attestation";
 import type { AttestationRecord, RegisterEntry } from "@/lib/attestation-record";
 import type { CurrentUser } from "@/lib/session";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, hasAdminKey } from "@/lib/supabase/admin";
 import { slugify } from "@/lib/tracking";
 
 /** Télécharge le logo de l'organisme (uniquement depuis notre stockage) pour l'insérer dans le PDF. */
@@ -22,11 +22,14 @@ async function fetchLogo(logoUrl: string | null) {
   }
 }
 
-/** Image de signature, lue dans le stockage privé, uniquement dans le dossier de l'organisme. */
+/**
+ * Image de signature, lue par le serveur seul (les apprenants n'ont pas le droit de la télécharger, migration 0030),
+ * et uniquement dans le dossier de l'organisme de la personne connectée.
+ */
 async function fetchSignature(organizationId: string, path: string | null | undefined) {
   if (!path || !path.startsWith(`${organizationId}/signature-`)) return null;
-  const supabase = await createClient();
-  const { data } = await supabase.storage.from("course-files").download(path);
+  if (!hasAdminKey()) return null;
+  const { data } = await createAdminClient().storage.from("course-files").download(path);
   if (!data) return null;
   return { bytes: new Uint8Array(await data.arrayBuffer()), type: path.endsWith(".png") ? ("png" as const) : ("jpg" as const) };
 }
