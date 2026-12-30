@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Award, ChevronDown, Plus, Search } from "lucide-react";
+import { Award, ChevronDown, Plus, Search, FolderOpen } from "lucide-react";
+import Link from "next/link";
 import { addCoursesToLearner } from "./actions";
 import { ProgressBar, TrackingBadge, DeadlineBadge } from "@/components/course-ui";
 import type { Deadline } from "@/lib/deadlines";
@@ -120,6 +121,13 @@ export function TrackingTable({ people, courses }: { people: PersonTracking[]; c
                 </span>
                 <ChevronDown className={`h-5 w-5 shrink-0 text-zinc-500 transition ${expanded ? "rotate-180" : ""}`} aria-hidden />
               </button>
+              <Link
+                href={`/learners/dossier/${person.id}`}
+                aria-label={`Ouvrir le dossier de ${person.displayName}`}
+                className="mr-2 inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
+              >
+                <FolderOpen className="h-4 w-4" aria-hidden /> Dossier
+              </Link>
               {!person.deactivated && (
                 <button
                   type="button"

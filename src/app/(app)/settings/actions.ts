@@ -123,3 +123,18 @@ export async function updateCertificate(_prev: BrandingState, formData: FormData
   revalidatePath("/settings");
   return { status: "success", message: "Modèle enregistré." };
 }
+
+export async function updateExternalClients(_prev: BrandingState, formData: FormData): Promise<BrandingState> {
+  const user = await requireUser("organization:manage");
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("organizations")
+    .update({ trains_external_clients: formData.get("enabled") === "on" })
+    .eq("id", user.organization.id)
+    .select("id");
+  if (error || !data?.length) {
+    return { status: "error", message: "La modification n'a pas pu être enregistrée. Cette fonction demande que la migration 0029 soit appliquée." };
+  }
+  revalidatePath("/", "layout");
+  return { status: "success", message: "Modification enregistrée." };
+}

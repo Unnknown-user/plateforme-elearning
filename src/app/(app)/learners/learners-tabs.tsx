@@ -2,20 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Award, BarChart3, Mail, MessageSquareText } from "lucide-react";
+import { Award, BarChart3, FileSignature, Mail, MessageSquareText } from "lucide-react";
 
 const TABS = [
   { href: "/learners", label: "Suivi", Icon: BarChart3 },
+  { href: "/learners/conventions", label: "Conventions", Icon: FileSignature },
   { href: "/learners/convocations", label: "Convocations", Icon: Mail },
   { href: "/learners/evaluations", label: "Évaluations à chaud", Icon: MessageSquareText },
   { href: "/learners/attestations", label: "Attestations", Icon: Award },
 ];
 
-export function LearnersTabs({ showAttestations }: { showAttestations: boolean }) {
+const ADMIN_ONLY = ["/learners/conventions", "/learners/attestations"];
+
+export function LearnersTabs({ showAdminTabs, showConventions }: { showAdminTabs: boolean; showConventions: boolean }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Rubriques du suivi" className="mb-6 flex flex-wrap gap-1 border-b border-zinc-200">
-      {TABS.filter((t) => showAttestations || t.href !== "/learners/attestations").map(({ href, label, Icon }) => {
+      {TABS.filter((t) => (showAdminTabs || !ADMIN_ONLY.includes(t.href)) && (showConventions || t.href !== "/learners/conventions")).map(({ href, label, Icon }) => {
         const active = pathname === href;
         return (
           <Link
