@@ -1,6 +1,8 @@
 // Registre des attestations : écriture avec la clé « secret » (après les contrôles de la route), lecture par l'administrateur.
 import "server-only";
 import { fingerprint, type AttestationRecord, type RegisterEntry } from "@/lib/attestation-record";
+import { getCertificateSettings } from "@/lib/certificate";
+import { TRAINING_NATURE, type CertificateSettings } from "@/lib/certificate-rules";
 import { createAdminClient, hasAdminKey } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { formatFamilyFirst } from "@/lib/learner-search";
@@ -39,12 +41,12 @@ export async function loadRegister(): Promise<{ available: boolean; entries: Ret
 }
 
 /** Contenu d'une attestation à partir du suivi : utilisé à la fin du parcours et au téléchargement. */
-export function buildRecord(organization: Organization, row: TrackingRow, attempts: TrackingData["attempts"]): AttestationRecord {
+export function buildRecord(organization: Organization, settings: CertificateSettings | null, row: TrackingRow, attempts: TrackingData["attempts"]): AttestationRecord {
   const best = new Map<string, number>();
   attempts
     .filter((a) => a.learnerId === row.learner.id)
     .forEach((a) => best.set(a.quizId, Math.max(best.get(a.quizId) ?? 0, a.scorePercent)));
-  return {
+  const record: AttestationRecord = {
     organizationName: organization.name,
     activityNumber: organization.activityNumber,
     signatoryName: organization.signatoryName,
@@ -58,6 +60,9 @@ export function buildRecord(organization: Organization, row: TrackingRow, attemp
     objectives: row.course.objectives,
     quizResults: row.course.quizzes.flatMap((q) => (best.has(q.id) ? [{ title: q.title, bestScore: best.get(q.id)! }] : [])),
   };
+  if (!settings) return record;
+  // Un parcours n'est « terminé » que quiz réussis : sans quiz, rien n'a été évalué.
+  return { ...record, nature: TRAINING_NATURE, assessment: record.quizResults.length ? "passed" : "none", template: settings };
 }
 
 /**
@@ -68,9 +73,10 @@ export function buildRecord(organization: Organization, row: TrackingRow, attemp
 export async function syncRegister(organization: Organization, data: TrackingData, known: { courseId: string; learnerId: string }[] = []): Promise<void> {
   const done = new Set(known.map((k) => `${k.learnerId}:${k.courseId}`));
   try {
+    const settings = await getCertificateSettings(organization.id);
     for (const row of data.rows) {
       if (row.tracking.status !== "completed" || done.has(`${row.learner.id}:${row.course.id}`)) continue;
-      await registerAttestation(organization.id, row.course.id, row.learner.id, buildRecord(organization, row, data.attempts));
+      await registerAttestation(organization.id, row.course.id, row.learner.id, buildRecord(organization, settings, row, data.attempts));
     }
   } catch (error) {
     console.error("Registre des attestations : inscription impossible.", error);

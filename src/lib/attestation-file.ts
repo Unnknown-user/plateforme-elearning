@@ -3,6 +3,7 @@ import "server-only";
 import { generateAttestation } from "@/lib/attestation";
 import type { AttestationRecord, RegisterEntry } from "@/lib/attestation-record";
 import type { CurrentUser } from "@/lib/session";
+import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/tracking";
 
 /** Télécharge le logo de l'organisme (uniquement depuis notre stockage) pour l'insérer dans le PDF. */
@@ -19,6 +20,15 @@ async function fetchLogo(logoUrl: string | null) {
   } catch {
     return null;
   }
+}
+
+/** Image de signature, lue dans le stockage privé, uniquement dans le dossier de l'organisme. */
+async function fetchSignature(organizationId: string, path: string | null | undefined) {
+  if (!path || !path.startsWith(`${organizationId}/signature-`)) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.storage.from("course-files").download(path);
+  if (!data) return null;
+  return { bytes: new Uint8Array(await data.arrayBuffer()), type: path.endsWith(".png") ? ("png" as const) : ("jpg" as const) };
 }
 
 /** Réponse de téléchargement. Le logo et la couleur sont ceux d'aujourd'hui ; le reste vient du contenu fourni. */
@@ -45,6 +55,13 @@ export async function attestationResponse(
     objectives: record.objectives,
     quizResults: record.quizResults,
     issuedAt: entry ? new Date(entry.issuedAt) : new Date(),
+    nature: record.nature,
+    assessment: record.assessment === "passed" ? "Acquis atteints (quiz réussis)" : record.assessment === "none" ? "Parcours sans évaluation des acquis" : undefined,
+    title: record.template?.title,
+    intro: record.template?.intro,
+    footer: record.template?.footer,
+    showTime: record.template?.showTime,
+    signature: await fetchSignature(organization.id, record.template?.signaturePath),
     register: entry ? { number: entry.number, fingerprint: entry.fingerprint } : undefined,
   });
 

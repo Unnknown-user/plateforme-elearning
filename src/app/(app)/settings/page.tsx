@@ -5,7 +5,9 @@ import { removeAiKey } from "./ai-actions";
 import { AiKeyForm } from "./ai-key-form";
 import { requireUser } from "@/lib/session";
 import { getWhiteLabel } from "@/lib/white-label";
+import { getCertificateSettings } from "@/lib/certificate";
 import { BrandingForm } from "./branding-form";
+import { CertificateForm } from "./certificate-form";
 import { WelcomeForm } from "./welcome-form";
 
 export default async function SettingsPage() {
@@ -13,6 +15,7 @@ export default async function SettingsPage() {
   const { organization } = user;
   const hint = await getKeyHint(organization.id);
   const whiteLabel = await getWhiteLabel(organization.id);
+  const certificate = await getCertificateSettings(organization.id);
 
   return (
     <>
@@ -30,6 +33,9 @@ export default async function SettingsPage() {
       />
       <div className="mt-8 max-w-2xl">
         <WelcomeForm slug={whiteLabel.slug} title={whiteLabel.welcomeTitle} text={whiteLabel.welcomeText} />
+      </div>
+      <div className="mt-8 max-w-2xl">
+        <CertificateForm settings={certificate ?? { title: null, intro: null, footer: null, showTime: true, signaturePath: null }} />
       </div>
       <div id="ia" className="mt-8 max-w-2xl scroll-mt-6">
         <Card>

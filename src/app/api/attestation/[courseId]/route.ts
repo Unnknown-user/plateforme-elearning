@@ -1,4 +1,5 @@
 import { attestationResponse } from "@/lib/attestation-file";
+import { getCertificateSettings } from "@/lib/certificate";
 import { buildRecord, registerAttestation } from "@/lib/attestation-register";
 import { can } from "@/lib/permissions";
 import { getCurrentUser } from "@/lib/session";
@@ -35,7 +36,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ cour
   }
 
   const { organization } = user;
-  const current = buildRecord(organization, row, data.attempts);
+  const current = buildRecord(organization, await getCertificateSettings(organization.id), row, data.attempts);
   // Les droits sont vérifiés ci-dessus. Une attestation déjà émise garde son numéro et son contenu.
   const entry = await registerAttestation(organization.id, courseId, learnerId, current);
   const record = entry?.record ?? current;
