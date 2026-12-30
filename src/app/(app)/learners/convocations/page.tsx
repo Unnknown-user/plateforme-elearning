@@ -1,6 +1,5 @@
-import Link from "next/link";
-import { ArrowLeft, Download } from "lucide-react";
-import { Card, PageHeader } from "@/components/page-header";
+import { Download } from "lucide-react";
+import { Card } from "@/components/page-header";
 import { convocationName } from "@/lib/convocation";
 import { loadConvocations } from "@/lib/convocations";
 import { requireUser } from "@/lib/session";
@@ -15,10 +14,7 @@ export default async function ConvocationsPage() {
 
   return (
     <>
-      <Link href="/learners" className="mb-4 inline-flex items-center gap-2 text-sm text-zinc-600 hover:text-zinc-900">
-        <ArrowLeft className="h-4 w-4" aria-hidden /> Apprenants et suivi
-      </Link>
-      <PageHeader title="Convocations" description="Créées à l'inscription à un parcours publié. L'apprenant confirme lui-même la réception." />
+      <p className="mb-4 text-sm text-zinc-600">Créées à l&apos;inscription à un parcours publié. L&apos;apprenant confirme lui-même la réception.</p>
       {!available ? (
         <Card><p className="text-sm text-zinc-700">Les convocations ne sont pas encore activées sur cette plateforme (migration 0027).</p></Card>
       ) : items.length === 0 ? (

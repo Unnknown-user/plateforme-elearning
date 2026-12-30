@@ -1,17 +1,15 @@
-import { Award, BarChart3, CheckCircle2, ClipboardList, Download, Users, MessageSquareText, Mail } from "lucide-react";
-import { StatCard } from "@/components/course-ui";
-import { Card, PageHeader } from "@/components/page-header";
+import { Card } from "@/components/page-header";
 import { groupByLearner } from "@/lib/dashboard";
 import { deactivatedIds } from "@/lib/deactivated";
 import { formatFamilyFirst } from "@/lib/learner-search";
 import { formatDateFr, formatSeconds } from "@/lib/tracking";
 import { loadTracking } from "@/lib/tracking-data";
-import { can } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
+import { ExportMenu } from "./export-menu";
 import { TrackingTable, type PersonTracking } from "./tracking-table";
 
 export default async function LearnersPage() {
-  const user = await requireUser("learners:view");
+  await requireUser("learners:view");
   // La base ne renvoie que les apprenants et les traces de l'organisme de la personne connectée.
   const { rows, learners, courses } = await loadTracking();
 
@@ -56,49 +54,22 @@ export default async function LearnersPage() {
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageHeader title="Apprenants et suivi" description="Progression, temps passé et résultats : les traces de votre organisme." />
-        <div className="mb-6 flex flex-wrap gap-2">
-          <a
-            href="/api/exports/progress"
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand)] px-4 py-2.5 text-sm font-medium text-[var(--brand-contrast)] hover:opacity-90"
-          >
-            <Download className="h-4 w-4" aria-hidden /> Export du suivi (CSV)
-          </a>
-          <a
-            href="/api/exports/quiz-results"
-            className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
-          >
-            <ClipboardList className="h-4 w-4" aria-hidden /> Résultats aux quiz (CSV)
-          </a>
-          <a
-            href="/learners/evaluations"
-            className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
-          >
-            <MessageSquareText className="h-4 w-4" aria-hidden /> Évaluations à chaud
-          </a>
-          <a
-            href="/learners/convocations"
-            className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
-          >
-            <Mail className="h-4 w-4" aria-hidden /> Convocations
-          </a>
-          {can(user.role, "organization:manage") && (
-            <a
-              href="/learners/attestations"
-              className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
-            >
-              <Award className="h-4 w-4" aria-hidden /> Registre des attestations
-            </a>
-          )}
-        </div>
-      </div>
-
-      <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard tone="brand" icon={<Users className="h-6 w-6" aria-hidden />} label="Apprenants" value={learners.length - inactive.size} />
-        <StatCard tone="emerald" icon={<CheckCircle2 className="h-6 w-6" aria-hidden />} label="Parcours terminés" value={completed} />
-        <StatCard tone="amber" icon={<BarChart3 className="h-6 w-6" aria-hidden />} label="Parcours en cours" value={inProgress} />
-        <StatCard tone="violet" icon={<Award className="h-6 w-6" aria-hidden />} label="Temps total passé" value={formatSeconds(totalSeconds)} />
+      {/* Chiffres compacts : la liste des personnes reste visible sans faire défiler. */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <dl className="flex flex-wrap gap-3">
+          {[
+            { label: "Apprenants", value: learners.length - inactive.size, color: "border-l-[var(--brand)]" },
+            { label: "Parcours terminés", value: completed, color: "border-l-emerald-600" },
+            { label: "Parcours en cours", value: inProgress, color: "border-l-amber-500" },
+            { label: "Temps total passé", value: formatSeconds(totalSeconds), color: "border-l-violet-600" },
+          ].map((stat) => (
+            <div key={stat.label} className={`flex flex-col-reverse rounded-xl border border-l-4 border-zinc-200 bg-white px-4 py-2 ${stat.color}`}>
+              <dt className="text-xs text-zinc-600">{stat.label}</dt>
+              <dd className="text-xl font-semibold text-zinc-900">{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <ExportMenu />
       </div>
 
       {people.length === 0 ? (

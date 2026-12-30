@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ArrowLeft, Download } from "lucide-react";
-import { Card, PageHeader } from "@/components/page-header";
+import { Download } from "lucide-react";
+import { Card } from "@/components/page-header";
 import { recommendRate, summarizeByCourse } from "@/lib/evaluation";
 import { loadEvaluationRows } from "@/lib/evaluations";
 import { listCourses } from "@/lib/courses";
@@ -15,10 +15,7 @@ export default async function EvaluationsOverviewPage() {
 
   return (
     <>
-      <Link href="/learners" className="mb-4 inline-flex items-center gap-2 text-sm text-zinc-600 hover:text-zinc-900">
-        <ArrowLeft className="h-4 w-4" aria-hidden /> Apprenants et suivi
-      </Link>
-      <PageHeader title="Évaluations à chaud" description="Avis des apprenants à la fin de chaque parcours (sans nom dans l'export)." />
+      <p className="mb-4 text-sm text-zinc-600">Avis des apprenants à la fin de chaque parcours (sans nom dans l&apos;export).</p>
       <div className="mb-6">
         <a href="/api/exports/evaluations" className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand)] px-4 py-2.5 text-sm font-medium text-[var(--brand-contrast)] hover:opacity-90">
           <Download className="h-4 w-4" aria-hidden /> Exporter toutes les évaluations (CSV)
